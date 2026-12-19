@@ -177,7 +177,9 @@ Done in v0.6:
 - press-f1: front panel and keypad are two double boxes in the PRESS F1
   theme, copied into `press-f1/vendor/cellframe/`. Switches show on (yellow)
   and off (grey), like Setup's value and dim attributes.
-- Still to do: adopt in back-to-1985, burn-in and cold-case-fm1; turn Pages
+- back-to-1985: the notice window for small and touch screens (the page is
+  one canvas, so an overlay is the one place for it).
+- Still to do: adopt in burn-in and cold-case-fm1; turn Pages
   on in the repo settings (a step for the owner).
 
 ## Known risks

@@ -45,8 +45,8 @@ attributes are added or changed.
 | 5 | themes from each project's palette, `alert` / `pop` tones, contrast tests | ✅ |
 | 6 | docs page with copyable markup, ready for GitHub Pages; adopted in press-f1 | ✅ |
 
-The whole plan is in [PLAN.md](PLAN.md). Next: adopt it in back-to-1985,
-burn-in and cold-case-fm1.
+The whole plan is in [PLAN.md](PLAN.md). Next: adopt it in burn-in and
+cold-case-fm1.
 
 ## Use it in a project
 
@@ -66,6 +66,10 @@ the root of `main` (a `.nojekyll` file is included).
 First adopter: **press-f1**, whose front panel and keypad under the screen
 are Cellframe boxes in the PRESS F1 theme, with `data-keys="alt"` because the
 page's own BIOS screen owns the keyboard.
+
+Second: **back-to-1985**, a page that is one canvas. Cellframe draws the
+notice window that explodes open over the desktop on small or touch screens,
+with Start and Tour buttons.
 
 ## Box attributes
 
