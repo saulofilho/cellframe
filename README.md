@@ -39,8 +39,8 @@ attributes are added or changed.
 |---|---|---|
 | 0 | cell model: measure a cell, check box glyphs are one cell wide | prototype ✅ |
 | 1 | `box`: light ┌─┐ heavy ┏━┓ double ╔═╗ round ╭─╮, notched title and foot, rules, fill | prototype ✅ |
-| 2 | `table`, `bar` (+ busy bar), `spark`, `spin` | next |
-| 3 | controls: `[ OK ]` buttons with key letter, checkboxes, inputs | — |
+| 2 | `table`, `bar` (+ busy bar), `spark`, `spin`, and parts inside boxes | prototype ✅ |
+| 3 | controls: `[ OK ]` buttons with key letter, checkboxes, inputs | next |
 | 4 | windows and the exploding open/close, whole-cell steps, still under reduced motion | — |
 | 5 | themes: PRESS F1, Back to 1985, BURN-IN, COLD CASE (prototype values in) | — |
 | 6 | docs on GitHub Pages, adoption in press-f1 first | — |
@@ -68,13 +68,62 @@ JavaScript: `Cellframe.set(el, text)` replaces a box's words and redraws;
 `Cellframe.refresh()` re-measures and redraws everything;
 `Cellframe.measure(el)` returns the cell `{w, h, ok}`.
 
+## Table
+
+```html
+<pre class="tui" data-tui="table" data-weight="double" data-title="DRIVES" data-align="l l r">
+DEVICE | TYPE         | SIZE
+IDE0   | QUANTUM 540A | 540M
+---
+FDD A  | 1.44M        | 1440K
+</pre>
+```
+
+Cells are split by `|`; the first row is the header (turn it off with
+`data-header="0"`). `data-align` takes `l`, `r` or `c` per column. `---` and
+`===` rows draw rules across the columns. With `data-cols` the last column
+grows, or the widest columns shrink. Box attributes (`data-weight`,
+`data-title`, `data-foot`, …) work the same. The drawing is hidden from screen
+readers, which get a real, visually hidden `<table>` with the same words.
+
+## Bar, spark, spin
+
+Inline parts. They work on their own or inside a box or table cell, where they
+count in cells like text.
+
+```html
+<span data-tui="bar" data-value="0.73" data-cols="20" data-percent data-label="Memory"></span>
+<span data-tui="bar" data-value="busy" data-cols="20" data-size="4" data-label="Scanning"></span>
+<span data-tui="spark" data-values="1 3 5 8 5 3" data-label="Signal"></span>
+<span data-tui="spin" data-frames="braille" data-label="Loading"></span>
+```
+
+| part | attributes |
+|---|---|
+| `bar` | `data-value` (number, or `busy`), `data-max` (default 1), `data-cols` (default 20), `data-fine` (eighth blocks ▏▎▍▌▋▊▉), `data-percent`, `data-full` / `data-empty` (one glyph each, default █ ░), `data-size` (busy block, default 3), `data-rate` (ms per step, default 100), `data-label` |
+| `spark` | `data-values`, or numbers as the element's text; `data-min` / `data-max` (default: the values' own), `data-cols` (keep the last n), `data-label` |
+| `spin` | `data-frames`: `braille` ⠋⠙⠹ · `line` \|/- · `quarter` ▖▘▝▗ · `shade` ░▒▓█, or any string of glyphs; `data-rate`; `data-label` |
+
+- A bar is a `role="progressbar"` with `aria-valuenow`; a busy bar has
+  `aria-busy`. A spark's numbers are kept as visually hidden text.
+- Everything that moves (busy bars, spinners) runs on one shared clock, so
+  they step together, and pauses while the tab is hidden. Under
+  `prefers-reduced-motion: reduce` they stand still.
+- A spinner glyph sits in a one-cell (`1ch`) box, so a font that lacks braille
+  cannot push the box edge out.
+- Change a part's attributes (even one drawn inside a box) and the box
+  redraws.
+
+Theme variables for parts: `--cf-bar`, `--cf-bar-empty`, `--cf-spark`,
+`--cf-spin`, `--cf-th`, `--cf-th-weight`.
+
 ## Run
 
 ```bash
 python3 -m http.server 9123
 ```
 
-Then open http://localhost:9123. Tests for the layout (Node 18+, no
+Then open http://localhost:9123. Tests for every layout (Node 18+, no
 dependencies):
 
 ```bash

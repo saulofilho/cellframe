@@ -82,11 +82,12 @@ JavaScript: `Cellframe.render(el)`, `Cellframe.set(el, content)`,
 - Node tests on the pure layout: every row is the same width, labels land
   where asked, rules use the right tees.
 
-### Phase 2 — table, bar, spark, spin
+### Phase 2 — table, bar, spark, spin ✅ (prototype)
 - `table`: columns from a header row; widths in cells, alignment per column
   (`data-align="l r c"`), joins ┬ ┼ ┴ in the box's weight, optional header rule.
-  Source as plain rows split by `|`, or a real `<table>` that stays the
-  accessible element while the drawing sits beside it.
+  Source as plain rows split by `|`; a visually hidden real `<table>` with
+  the same words sits beside the drawing for screen readers.
+  *(Built that way; reading a real `<table>` as the source is left for later.)*
 - `bar`: `data-value` / `data-max`, filled with █ and ░, with eighth-blocks
   ▏▎▍▌▋▊▉ for the partial cell; label and percent in cells. Indeterminate busy
   bar (`data-value="busy"`): a block that steps one cell per tick. `role=
@@ -95,6 +96,11 @@ JavaScript: `Cellframe.render(el)`, `Cellframe.set(el, content)`,
   bounds; the numbers stay readable as text for screen readers.
 - `spin`: frames ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ (and `| / - \`), one cell, a shared clock so all
   spinners on a page step together. Still under reduced motion.
+- All three are inline parts that a box or table can hold: they count in cells
+  like text, and changing their attributes redraws the box.
+- Found while building: braille is often missing from the system mono and
+  falls back to a wider font. Spinner glyphs sit in a `1ch` box, so the
+  edge stays put.
 
 ### Phase 3 — controls inside boxes
 - `[ OK ]` buttons: real `<button>` elements drawn as cells, with the accent

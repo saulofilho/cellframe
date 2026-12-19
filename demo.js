@@ -81,3 +81,13 @@
   requestAnimationFrame(report);
   if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(report));
 })();
+
+// yield slider: changes data-value on the bar drawn inside the box
+(function () {
+  const r = document.getElementById('r-yield');
+  if (!r) return;
+  r.oninput = () => {
+    const bar = document.getElementById('yield');
+    if (bar) bar.dataset.value = String(r.value / 100);
+  };
+})();

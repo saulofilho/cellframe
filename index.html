@@ -12,13 +12,14 @@
 </head>
 <body>
 <header>
-  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–1 prototype" data-foot-align="right">
+  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–2 prototype" data-foot-align="right">
 A framework-free TUI kit for the web.
 Boxes, tables, bars, sparklines, spinners,
 buttons and windows, drawn in whole cells.
 </pre>
   <p>Same markup in every project; the theme gives the look. This page is the working prototype of
-  <b>Phase 0</b> (cell model) and <b>Phase 1</b> (box). See <a href="PLAN.md">PLAN.md</a>.</p>
+  <b>Phase 0</b> (cell model), <b>Phase 1</b> (box) and <b>Phase 2</b> (table, bar, spark, spin).
+  See <a href="PLAN.md">PLAN.md</a>.</p>
 </header>
 
 <main>
@@ -58,6 +59,63 @@ YIELD   <span class="cf-a">██████████████</span>░�
 <span class="cf-h">&gt;</span> COMPLIANCE IS WELLNESS_
 </pre>
   </div>
+</section>
+
+<section>
+  <h2>Tables</h2>
+  <p>Cells split by <code>|</code>; the first row is the header. <code>data-align="l r c"</code> per column.
+  Screen readers get a real <code>&lt;table&gt;</code>; the drawing is hidden from them.</p>
+  <div class="row" data-cf-theme="back-to-1985">
+    <pre class="tui" data-tui="table" data-title="C:\WINDOWS" data-align="l r r">NAME        | SIZE | DATE
+CALC.EXE    | 12K  | 11-20-85
+CLOCK.EXE   | 9K   | 11-20-85
+PAINT.EXE   | 140K | 11-20-85
+REVERSI.EXE | 18K  | 11-20-85</pre>
+  </div>
+  <div class="row" data-cf-theme="press-f1">
+    <pre class="tui" data-tui="table" data-weight="double" data-title="ALLIED MEGABITS BIOS" data-title-align="center" data-align="l l r">DEVICE | TYPE         | SIZE
+IDE0   | QUANTUM 540A | 540M
+IDE1   | NONE         | —
+---
+FDD A  | 1.44M 3½"    | 1440K
+FDD B  | NONE         | —</pre>
+  </div>
+  <div class="row" data-cf-theme="cold-case">
+    <pre class="tui" data-tui="table" data-weight="round" data-title="SUSPECTS" data-foot="case 004" data-foot-align="right" data-align="l c l">WHO              | SEEN  | ALIBI
+THE SAXOPHONIST  | 02:14 | <span class="cf-a">none</span>
+THE BARMAN       | 01:50 | the till
+THE WIDOW        | —     | the rain</pre>
+  </div>
+</section>
+
+<section>
+  <h2>Bars</h2>
+  <p><code>data-value</code> / <code>data-max</code> in whole cells; <code>data-fine</code> adds eighth blocks;
+  <code>data-value="busy"</code> steps one cell per tick and stands still under reduced motion.</p>
+  <div class="row" data-cf-theme="press-f1">
+    <pre class="tui" data-tui="box" data-weight="double" data-title="MEMORY TEST">BASE    <span data-tui="bar" data-value="640" data-max="640" data-cols="20" data-percent data-label="Base memory"></span>
+EXT     <span data-tui="bar" data-value="0.73" data-cols="20" data-percent data-label="Extended memory"></span>
+FINE    <span data-tui="bar" data-value="0.731" data-cols="20" data-fine data-percent data-label="Fine bar"></span>
+---
+SCAN    <span data-tui="bar" data-value="busy" data-cols="20" data-size="4" data-label="Scanning"></span></pre>
+  </div>
+</section>
+
+<section>
+  <h2>Sparks and spinners</h2>
+  <div class="row" data-cf-theme="burn-in">
+    <pre class="tui" data-tui="box" data-weight="heavy" data-title="ORBITAL SYSTEMS · NODE 07" data-foot="compliance is wellness">SIGNAL  <span data-tui="spark" data-label="Signal">1 2 4 6 8 9 8 6 4 2 1 2 4 6 8</span>
+STAFF   <span data-tui="spark" data-values="9 8 7 6 5 4 3 2 1" data-label="Staff"></span> <span class="cf-a">DECLINING</span>
+YIELD   <span id="yield" data-tui="bar" data-value="0.88" data-cols="16" data-percent data-label="Yield"></span>
+===
+<span data-tui="spin" data-frames="braille" data-label="SYNCING"></span>  <span data-tui="spin" data-frames="line"></span> <span data-tui="spin" data-frames="quarter"></span> <span data-tui="spin" data-frames="shade"></span></pre>
+  </div>
+  <p class="controls"><label>yield <input id="r-yield" type="range" min="0" max="100" value="88"></label>
+    <span>The slider changes <code>data-value</code> on the bar inside the box; the box redraws.</span></p>
+  <p data-cf-theme="cold-case" class="inline-demo">Inline, outside a box:
+    <span data-tui="spin" data-label="dialling the precinct"></span> ·
+    rain <span data-tui="spark" data-values="2 3 5 8 7 9 6 4"></span> ·
+    <span data-tui="bar" data-value="3" data-max="5" data-cols="10" data-label="Clues"></span> 3/5 clues</p>
 </section>
 
 <section>
