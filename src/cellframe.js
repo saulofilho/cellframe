@@ -1,12 +1,16 @@
 /*
  * Cellframe — a framework-free TUI kit for the web.
- * Phase 0 (cell model), Phase 1 (box), Phase 2 (table, bar, spark, spin).
+ * Phase 0 (cell model), Phase 1 (box), Phase 2 (table, bar, spark, spin),
+ * Phase 3 (controls: button, check, radio, input).
  *
  *   <pre class="tui" data-tui="box" data-weight="double" data-title="STATUS">…</pre>
  *   <pre class="tui" data-tui="table" data-align="l r">NAME | SIZE …</pre>
  *   <span data-tui="bar" data-value="0.88" data-cols="16" data-percent></span>
  *   <span data-tui="spark" data-values="1 3 5 8 5 3"></span>
  *   <span data-tui="spin" data-label="Loading"></span>
+ *   <button data-tui="button" data-key="O">OK</button>
+ *   <label data-tui="check"><input type="checkbox"> Sound</label>
+ *   <span data-tui="input" data-cols="12"><input></span>
  *
  * Everything is counted in whole monospace cells. The words stay as text in
  * the DOM; drawn edges and fills are aria-hidden.
@@ -106,8 +110,22 @@
     ];
   }
 
+  // A box line that starts with '::right ' or '::center ' is placed that way
+  // in whole cells (for a row of buttons). The marker is not drawn.
+  const ALIGN_RE = /^::(right|center)(?: |$)/;
+  function lineAlign(line) {
+    const first = line[0];
+    const m = first && !first.widget && first.t.match(ALIGN_RE);
+    if (!m) return line;
+    const rest = first.t.slice(m[0].length);
+    const out = rest ? [{ ...first, t: rest }, ...line.slice(1)] : line.slice(1);
+    out.align = m[1];
+    return out;
+  }
+
   // ── Phase 1: box ──────────────────────────────────────────────────────
   function layoutBox(lines, o = {}) {
+    lines = lines.map(lineAlign);
     const g = WEIGHTS[o.weight] || WEIGHTS.light;
     const pad = Number.isFinite(o.pad) ? Math.max(0, o.pad) : 1;
     const content = lines.reduce((m, l) => (ruleOf(l) ? m : Math.max(m, runsWidth(l))), 0);
@@ -129,10 +147,12 @@
       }
       const clipped = clipRuns(line, avail);
       const used = runsWidth(clipped);
+      const free = Math.max(avail - used, 0);
+      const lead = line.align === 'right' ? free : line.align === 'center' ? Math.floor(free / 2) : 0;
       rows.push([
-        { k: 'edge', t: g.v + rep(' ', Math.min(pad, inner)) },
+        { k: 'edge', t: g.v + rep(' ', Math.min(pad, inner) + lead) },
         ...clipped.map((r) => ({ ...r, k: 'text' })),
-        { k: 'edge', t: rep(' ', inner - Math.min(pad, inner) - used) + g.v },
+        { k: 'edge', t: rep(' ', inner - Math.min(pad, inner) - lead - used) + g.v },
       ]);
     }
     rows.push(notch(g.bl + rep(g.h, inner) + g.br, o.foot, o.footAlign, 'foot'));
@@ -273,6 +293,20 @@
     return f[frame == null ? 0 : ((frame % f.length) + f.length) % f.length];
   }
 
+  // ── Phase 3: controls (pure parts) ────────────────────────────────────
+  const buttonText = (label) => '[ ' + label + ' ]';
+  // index (in cells) of the key letter in a label, case-insensitive; -1 if none
+  function keyIndex(label, key) {
+    if (!key) return -1;
+    const k = key.toLowerCase();
+    return cps(label).findIndex((c) => c.toLowerCase() === k);
+  }
+  function markText(kind, checked, mixed) {
+    if (kind === 'radio') return checked ? '(•)' : '( )';
+    return mixed ? '[-]' : checked ? '[x]' : '[ ]';
+  }
+  const fieldText = (cols) => '[' + rep(' ', cols) + ']';
+
   // ── source → lines of runs ────────────────────────────────────────────
   // A run is {t: text, w: wrapper clone or null, widget?: true}.
   function sourceLines(frag) {
@@ -286,6 +320,8 @@
     for (const n of frag.childNodes) {
       if (n.nodeType === 3) push(n.data, null);
       else if (n.nodeType === 1) {
+        const live = SLOTS.get(n);
+        if (live) { lines[lines.length - 1].push({ t: WIDGETS[live.dataset.tui].text(live), w: live, widget: true, live: true }); continue; }
         const kind = n.dataset && WIDGETS[n.dataset.tui];
         if (kind) lines[lines.length - 1].push({ t: kind.text(n), w: n.cloneNode(true), widget: true });
         else push(n.textContent, n.cloneNode(false));
@@ -314,7 +350,7 @@
   const CELLS = new Map();
   // glyphs that are laid out as text and must be one cell (spinner glyphs
   // are not here: they sit in a 1ch box, so any font will do for them)
-  const PROBE = ['─', '│', '█', '═', '▏', '▁', '░'];
+  const PROBE = ['─', '│', '█', '═', '▏', '▁', '░', '•'];
   function measure(el) {
     const cs = getComputedStyle(el);
     const font = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join(' ');
@@ -372,6 +408,7 @@
 
   function node(s) {
     if (s.k === 'text') {
+      if (s.live) { render(s.w); return s.w; }
       if (s.widget) { const c = s.w.cloneNode(true); render(c); return c; }
       if (!s.w) {
         if (!s.head) return document.createTextNode(s.t);
@@ -554,16 +591,134 @@
     },
   };
 
+  // Controls are live: the real element is drawn in place (never a copy), so
+  // its listeners, focus and value survive every redraw.
+  const INPUTS = new WeakMap(); // control → its real <input>
+  function keyed(f, label, key) {
+    const i = keyIndex(label, key);
+    const c = cps(label);
+    if (i < 0) { f.appendChild(document.createTextNode(label)); return; }
+    if (i) f.appendChild(document.createTextNode(c.slice(0, i).join('')));
+    const k = document.createElement('span');
+    k.className = 'cf-key';
+    k.textContent = c[i];
+    f.appendChild(k);
+    if (i < c.length - 1) f.appendChild(document.createTextNode(c.slice(i + 1).join('')));
+  }
+  const labelOf = (el) => sourceText(el).replace(/\s+/g, ' ').trim();
+  const shortcut = (el) => { if (el.dataset.key) el.setAttribute('aria-keyshortcuts', 'Alt+' + el.dataset.key.toUpperCase()); };
+  function inputOf(el, make) {
+    let i = INPUTS.get(el);
+    if (!i) {
+      const src = SOURCE.get(el) || el;
+      i = src.querySelector('input, textarea');
+      if (!i && make) { i = document.createElement('input'); i.type = make; }
+      if (i) INPUTS.set(el, i);
+    }
+    return i;
+  }
+  const CHECK = {
+    live: true,
+    moves: () => false,
+    mark(el) {
+      const i = inputOf(el, el.dataset.tui === 'radio' ? 'radio' : 'checkbox');
+      return markText(el.dataset.tui, i.checked, i.indeterminate);
+    },
+    text(el) { return this.mark(el) + ' ' + labelOf(el); },
+    sig(el) { return this.mark(el) + labelOf(el); },
+    say(el) { return labelOf(el); },
+    draw(el) {
+      const i = inputOf(el, el.dataset.tui === 'radio' ? 'radio' : 'checkbox');
+      i.classList.add('cf-sr');
+      if (!i.id && el.tagName !== 'LABEL') { i.setAttribute('aria-label', labelOf(el)); el.addEventListener('click', clickThrough); }
+      shortcut(i);
+      if (el.dataset.key) i.dataset.cfKey = el.dataset.key;
+      const f = document.createDocumentFragment();
+      f.appendChild(i);
+      f.appendChild(hidden(this.mark(el), 'cf-mark'));
+      f.appendChild(document.createTextNode(' '));
+      keyed(f, labelOf(el), el.dataset.key);
+      return { f, sig: this.mark(el) };
+    },
+  };
+  function clickThrough(e) {
+    const i = INPUTS.get(e.currentTarget);
+    if (i && e.target !== i) i.click();
+  }
+
+  Object.assign(WIDGETS, {
+    button: {
+      live: true,
+      moves: () => false,
+      text(el) { return buttonText(labelOf(el)); },
+      sig(el) { return labelOf(el); },
+      say(el) { return labelOf(el); },
+      draw(el) {
+        if (el.tagName === 'BUTTON' && !el.hasAttribute('type')) el.setAttribute('type', 'button');
+        if (el.tagName !== 'BUTTON') {
+          if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+          if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+        }
+        shortcut(el);
+        const f = document.createDocumentFragment();
+        f.appendChild(hidden('[ ', 'cf-br'));
+        keyed(f, labelOf(el), el.dataset.key);
+        f.appendChild(hidden(' ]', 'cf-br'));
+        return { f, sig: labelOf(el) };
+      },
+    },
+    check: CHECK,
+    radio: CHECK,
+    input: {
+      live: true,
+      moves: () => false,
+      cols(el) { return Math.max(1, int(el.dataset.cols) || 12); },
+      text(el) { return fieldText(this.cols(el)); },
+      sig(el) { return this.cols(el); },
+      say(el) { const i = inputOf(el, 'text'); return el.dataset.label || (i && i.value) || ''; },
+      draw(el) {
+        const i = inputOf(el, 'text');
+        i.classList.add('cf-field');
+        i.style.width = this.cols(el) + 'ch';
+        if (el.dataset.label && !i.hasAttribute('aria-label')) i.setAttribute('aria-label', el.dataset.label);
+        if (el.dataset.key) { i.dataset.cfKey = el.dataset.key; shortcut(i); }
+        const f = document.createDocumentFragment();
+        f.appendChild(hidden('[', 'cf-br'));
+        f.appendChild(i);
+        f.appendChild(hidden(']', 'cf-br'));
+        return { f, sig: this.cols(el) };
+      },
+    },
+  });
+
+  function widgetSig(el) {
+    const w = WIDGETS[el.dataset.tui];
+    if (w.moves(el)) { wake(el); return 'f' + frameOf(el); }
+    return w.live ? String(w.sig(el)) : '';
+  }
+
   function drawWidget(el) {
     const w = WIDGETS[el.dataset.tui];
     const moving = w.moves(el);
     const frame = moving ? frameOf(el) : null;
-    if (moving) wake(el);
     el.classList.add('cf-w');
+    if (w.live) { const { f, sig } = w.draw(el); return { out: f, sig }; }
     return { out: w.draw(el, frame), sig: frame };
   }
 
   const BLOCKS = { box: drawBox, table: drawTable };
+
+  // Swap each live control in a block's source for a placeholder that points
+  // at the real element; the block draws the element itself in its place.
+  const SLOTS = new WeakMap(); // placeholder → control
+  function slot(frag) {
+    const live = [...frag.querySelectorAll('[data-tui]')].filter((n) => WIDGETS[n.dataset.tui] && WIDGETS[n.dataset.tui].live);
+    for (const n of live) {
+      const p = document.createElement('cf-slot');
+      SLOTS.set(p, n);
+      n.replaceWith(p);
+    }
+  }
 
   function render(el, force) {
     const kind = el.dataset && el.dataset.tui;
@@ -572,22 +727,37 @@
     if (!SOURCE.has(el)) {
       const f = document.createDocumentFragment();
       while (el.firstChild) f.appendChild(el.firstChild);
+      if (block) slot(f);
       SOURCE.set(el, f);
       if (block && ro) ro.observe(el);
     }
     if (block && !el.isConnected) return; // blocks need layout to measure
-    const { out, sig } = block ? block(el) : drawWidget(el);
-    const key = sig + '|' + (block ? measure(el).w : '') + '|' + attrs(el);
+    // decide before drawing: drawing moves live controls, so never draw
+    // a picture that will be thrown away
+    const sig = block ? blockCols(el, measure(el)) + '|' + measure(el).w : widgetSig(el);
+    const key = sig + '|' + attrs(el);
     if (!force && STATE.get(el) === key) return;
+    // drawing moves live controls out and back in, which drops focus: note
+    // it (and the caret) before drawing, put it back after
+    const a = typeof document !== 'undefined' ? document.activeElement : null;
+    const keep = a && a !== el && el.contains(a) ? a : null;
+    let sel = null;
+    try { if (keep && keep.selectionStart != null) sel = [keep.selectionStart, keep.selectionEnd]; } catch (_) { /* not a text field */ }
+    const { out } = block ? block(el) : drawWidget(el);
     STATE.set(el, key);
     el.replaceChildren(out);
+    if (keep && keep.isConnected && document.activeElement !== keep) {
+      keep.focus({ preventScroll: true });
+      if (sel) try { keep.setSelectionRange(sel[0], sel[1]); } catch (_) { /* ignore */ }
+    }
     if (block) el.classList.add('tui');
   }
 
   const WATCH = ['data-tui', 'data-weight', 'data-title', 'data-title-align', 'data-foot',
     'data-foot-align', 'data-cols', 'data-rows', 'data-pad', 'data-cf-theme', 'data-align',
     'data-header', 'data-value', 'data-max', 'data-fine', 'data-percent', 'data-full',
-    'data-empty', 'data-size', 'data-values', 'data-min', 'data-label', 'data-frames', 'data-rate'];
+    'data-empty', 'data-size', 'data-values', 'data-min', 'data-label', 'data-frames', 'data-rate',
+    'data-key', 'data-default', 'data-cancel', 'disabled'];
   const attrs = (el) => WATCH.map((a) => el.getAttribute(a)).join('|');
 
   // replace an element's words, then redraw
@@ -637,6 +807,8 @@
       });
       mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+      document.addEventListener('change', onChange);
+      document.addEventListener('keydown', onKey);
       if (typeof matchMedia === 'function') {
         const q = matchMedia('(prefers-reduced-motion: reduce)');
         const again = () => { if (q.matches && clock) { clearInterval(clock); clock = 0; } refresh(); };
@@ -647,10 +819,82 @@
     else start();
   }
 
+  // ── Phase 3: checks redraw on change; radios redraw their whole group ───
+  function controlOf(input) {
+    for (const c of document.querySelectorAll('[data-tui="check"], [data-tui="radio"]')) if (INPUTS.get(c) === input) return c;
+    return null;
+  }
+  function onChange(e) {
+    const t = e.target;
+    if (!t || t.tagName !== 'INPUT') return;
+    if (t.type === 'radio' && t.name) {
+      document.querySelectorAll('[data-tui="radio"]').forEach((c) => { const i = INPUTS.get(c); if (i && i.name === t.name) render(c); });
+    } else {
+      const c = controlOf(t);
+      if (c) render(c);
+    }
+  }
+
+  // ── Phase 3: keyboard ─────────────────────────────────────────────────
+  // Alt+letter (by physical key, so it works with macOS Option too) presses
+  // the control with that data-key, in the focused block first. Inside a
+  // block, the bare letter does the same unless you are typing. Arrows move
+  // between buttons, Enter in a field presses data-default, Esc data-cancel.
+  const CONTROLS = '[data-tui="button"], [data-tui="check"], [data-tui="radio"], [data-tui="input"]';
+  const usable = (c) => !c.matches('[disabled], [aria-disabled="true"]') && !(INPUTS.get(c) && INPUTS.get(c).disabled) && c.getClientRects().length > 0;
+  function findKey(scope, k) {
+    return [...scope.querySelectorAll(CONTROLS)].find((c) => c.dataset.key && c.dataset.key.toLowerCase() === k && usable(c)) || null;
+  }
+  function press(c) {
+    const i = INPUTS.get(c);
+    if (c.dataset.tui === 'input') { i.focus(); return; }
+    if (i) { i.focus(); i.click(); return; }
+    c.focus();
+    c.click();
+  }
+  function onKey(e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const block = t.closest('[data-tui="box"], [data-tui="table"]');
+    if (e.altKey && !e.ctrlKey && !e.metaKey && /^(Key[A-Z]|Digit\d)$/.test(e.code)) {
+      const k = e.code.slice(-1).toLowerCase();
+      const c = (block && findKey(block, k)) || findKey(document, k);
+      if (c) { e.preventDefault(); press(c); }
+      return;
+    }
+    if (!block || e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = t.matches('textarea, [contenteditable], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"])');
+    const btn = t.closest('[data-tui="button"]');
+    if (!typing && e.key.length === 1 && e.key !== ' ') {
+      const c = findKey(block, e.key.toLowerCase());
+      if (c) { e.preventDefault(); press(c); }
+      return;
+    }
+    if (btn && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) {
+      const all = [...block.querySelectorAll('[data-tui="button"]')].filter(usable);
+      const i = all.indexOf(btn);
+      const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+      const next = all[(i + step + all.length) % all.length];
+      if (next) { e.preventDefault(); next.focus(); }
+      return;
+    }
+    if (btn && btn.tagName !== 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); btn.click(); return; }
+    if (e.key === 'Enter' && typing && t.tagName !== 'TEXTAREA') {
+      const d = block.querySelector('[data-tui="button"][data-default]');
+      if (d && usable(d)) { e.preventDefault(); d.click(); }
+      return;
+    }
+    if (e.key === 'Escape') {
+      const c = block.querySelector('[data-tui="button"][data-cancel]');
+      if (c && usable(c)) { e.preventDefault(); c.click(); }
+    }
+  }
+
   // A drawn widget inside a block is a copy of one in the block's source.
   // Copy the changed attributes back to the source widget at the same index,
   // then redraw the block.
   function syncWidget(host, w) {
+    if (WIDGETS[w.dataset.tui].live) { render(host, true); return; }
     const drawn = [...host.querySelectorAll('[data-tui]')];
     const src = [...SOURCE.get(host).querySelectorAll('[data-tui]')];
     const i = drawn.indexOf(w);
@@ -665,5 +909,6 @@
   return {
     WEIGHTS, SPINNERS, layoutBox, layoutTable, layoutBar, busyBar, layoutSpark, spinFrame,
     parseValues, sourceLines, measure, render, set, refresh, boot, width, fit,
+    buttonText, keyIndex, markText, fieldText, lineAlign,
   };
 });

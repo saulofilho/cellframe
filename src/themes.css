@@ -13,6 +13,7 @@
   --cf-title: #ffffff; --cf-title-bg: #000000; --cf-hi: #000000;
   --cf-accent: #000000; --cf-accent-weight: 700; --cf-accent-deco: underline;
   --cf-th-weight: 700;
+  --cf-key-weight: 700; --cf-key-deco: underline;
 }
 
 /* BURN-IN — green phosphor, glow and a red/cyan chroma fringe */

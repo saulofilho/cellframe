@@ -17,3 +17,4 @@ button, input { font: 13px ui-monospace, Menlo, monospace; background: #222; col
 button:hover { border-color: #fc5; }
 .report { font: 13px/1.5 ui-monospace, Menlo, monospace; color: #bbb; background: #0d0d0d; padding: 12px 16px; margin: 0; overflow-x: auto; }
 .inline-demo { background: var(--cf-bg); color: var(--cf-fg); padding: 10px 14px; font: 14px/1.6 ui-monospace, Menlo, monospace; }
+.k { color: #fc5; text-decoration: underline; }

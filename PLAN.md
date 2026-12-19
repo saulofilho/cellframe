@@ -102,7 +102,7 @@ JavaScript: `Cellframe.render(el)`, `Cellframe.set(el, content)`,
   falls back to a wider font. Spinner glyphs sit in a `1ch` box, so the
   edge stays put.
 
-### Phase 3 — controls inside boxes
+### Phase 3 — controls inside boxes ✅ (prototype)
 - `[ OK ]` buttons: real `<button>` elements drawn as cells, with the accent
   key letter (`data-key="O"`) underlined/coloured and bound to Alt+key or the
   bare key inside a focused box. Focus shows as inverted cells.
@@ -110,6 +110,12 @@ JavaScript: `Cellframe.render(el)`, `Cellframe.set(el, content)`,
 - Text inputs `[________]` with a block cursor; width in cells.
 - Layout helpers to place a row of buttons right/centre in whole cells.
 - Keyboard first: Tab order, arrow keys between buttons, Esc/Enter.
+- Built: `button`, `check`, `radio`, `input`; `::right` / `::center` lines.
+  Controls are live — the real element is drawn in place, never a copy — so
+  listeners, focus, caret and value survive redraws. Found while building:
+  drawing has to happen *after* deciding to redraw (a thrown-away drawing
+  would carry the real controls off with it), and focus has to be noted
+  *before* drawing. Both are covered now.
 
 ### Phase 4 — windows and the exploding window
 - `window`: a box with a title bar row, optional close glyph `[■]`, optional

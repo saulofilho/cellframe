@@ -12,13 +12,14 @@
 </head>
 <body>
 <header>
-  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–2 prototype" data-foot-align="right">
+  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–3 prototype" data-foot-align="right">
 A framework-free TUI kit for the web.
 Boxes, tables, bars, sparklines, spinners,
 buttons and windows, drawn in whole cells.
 </pre>
   <p>Same markup in every project; the theme gives the look. This page is the working prototype of
-  <b>Phase 0</b> (cell model), <b>Phase 1</b> (box) and <b>Phase 2</b> (table, bar, spark, spin).
+  <b>Phase 0</b> (cell model), <b>Phase 1</b> (box) and <b>Phase 2</b> (table, bar, spark, spin) and
+  <b>Phase 3</b> (controls).
   See <a href="PLAN.md">PLAN.md</a>.</p>
 </header>
 
@@ -116,6 +117,46 @@ YIELD   <span id="yield" data-tui="bar" data-value="0.88" data-cols="16" data-pe
     <span data-tui="spin" data-label="dialling the precinct"></span> ·
     rain <span data-tui="spark" data-values="2 3 5 8 7 9 6 4"></span> ·
     <span data-tui="bar" data-value="3" data-max="5" data-cols="10" data-label="Clues"></span> 3/5 clues</p>
+</section>
+
+<section>
+  <h2>Controls</h2>
+  <p>Real buttons, checkboxes, radios and inputs, drawn in cells. Press the <span class="k">accented letter</span>
+  inside a box (or Alt+letter anywhere), arrows move between buttons, Enter in a field presses the default button,
+  Esc the cancel button. <code>::right</code> / <code>::center</code> at the start of a line place it in whole cells.</p>
+  <div class="row" data-cf-theme="back-to-1985">
+    <pre class="tui" id="dlg-save" data-tui="box" data-title="Save As" data-title-align="center">
+File name: <span data-tui="input" data-cols="16" data-key="n" data-label="File name"><input value="REPORT.TXT"></span>
+
+<label data-tui="check" data-key="b"><input type="checkbox" checked> Make backup</label>
+<label data-tui="check" data-key="t"><input type="checkbox"> Text only</label>
+
+::right <button data-tui="button" data-key="o" data-default>OK</button> <button data-tui="button" data-key="c" data-cancel>Cancel</button></pre>
+  </div>
+  <div class="row" data-cf-theme="press-f1">
+    <pre class="tui" data-tui="box" data-weight="double" data-title="BIOS FEATURES SETUP" data-title-align="center" data-foot="Esc: discard" data-foot-align="right">
+Boot sequence   <label data-tui="radio" data-key="a"><input type="radio" name="boot" value="ac"> A, C</label>   <label data-tui="radio" data-key="c"><input type="radio" name="boot" value="ca" checked> C, A</label>
+---
+<label data-tui="check" data-key="q"><input type="checkbox" checked> Quick power on self test</label>
+<label data-tui="check" data-key="v"><input type="checkbox"> Virus warning</label>
+<label data-tui="check" data-key="t"><input type="checkbox" disabled> Turbo (locked)</label>
+===
+::center <button data-tui="button" data-key="s" data-default>Save &amp; Exit</button>  <button data-tui="button" data-key="d" data-cancel>Discard</button></pre>
+  </div>
+  <div class="row" data-cf-theme="burn-in">
+    <pre class="tui" data-tui="box" data-weight="heavy" data-title="ORBITAL SYSTEMS · ACCESS">
+EMPLOYEE ID  <span data-tui="input" data-cols="10" data-key="i" data-label="Employee ID"><input placeholder="0000-0000"></span>
+<label data-tui="check" data-key="w"><input type="checkbox"> I accept wellness monitoring</label>
+::right <button data-tui="button" data-key="y" data-default>Comply</button></pre>
+  </div>
+  <div class="row" data-cf-theme="cold-case">
+    <pre class="tui" data-tui="box" data-weight="round" data-title="CASE FILE 004">
+WHO     : <span class="cf-a">THE SAXOPHONIST</span>
+::center <button data-tui="button" data-key="l">Listen</button> <button data-tui="button" data-key="a">Accuse</button> <button data-tui="button" data-key="w" disabled>Wait</button></pre>
+  </div>
+  <p class="controls"><button id="b-redraw">redraw the Save As box</button>
+    <span>Redrawing keeps focus, caret and listeners: the controls are the real elements.</span></p>
+  <pre id="log" class="report" aria-live="polite">events appear here</pre>
 </section>
 
 <section>

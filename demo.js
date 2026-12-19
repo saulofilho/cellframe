@@ -91,3 +91,25 @@
     if (bar) bar.dataset.value = String(r.value / 100);
   };
 })();
+
+// controls: log events, so it is plain that listeners survive redraws
+(function () {
+  const log = document.getElementById('log');
+  if (!log) return;
+  const lines = [];
+  const say = (msg) => { lines.unshift(msg); log.textContent = lines.slice(0, 6).join('\n'); };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tui="button"]');
+    if (b) say(`pressed [ ${b.textContent.replace(/^\[ | \]$/g, '')} ]  in "${b.closest('[data-title]')?.dataset.title}"`);
+  });
+  document.addEventListener('change', (e) => {
+    const i = e.target;
+    if (i.type === 'checkbox') say(`${i.checked ? 'checked' : 'cleared'}: ${i.closest('label')?.textContent.slice(4)}`);
+    if (i.type === 'radio') say(`boot sequence: ${i.value}`);
+  });
+  const save = document.getElementById('dlg-save');
+  document.getElementById('b-redraw').onclick = () => {
+    save.dataset.weight = save.dataset.weight === 'double' ? 'light' : 'double';
+    say(`redrew Save As (${save.dataset.weight})`);
+  };
+})();

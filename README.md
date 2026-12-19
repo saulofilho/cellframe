@@ -40,8 +40,8 @@ attributes are added or changed.
 | 0 | cell model: measure a cell, check box glyphs are one cell wide | prototype ✅ |
 | 1 | `box`: light ┌─┐ heavy ┏━┓ double ╔═╗ round ╭─╮, notched title and foot, rules, fill | prototype ✅ |
 | 2 | `table`, `bar` (+ busy bar), `spark`, `spin`, and parts inside boxes | prototype ✅ |
-| 3 | controls: `[ OK ]` buttons with key letter, checkboxes, inputs | next |
-| 4 | windows and the exploding open/close, whole-cell steps, still under reduced motion | — |
+| 3 | controls: `[ OK ]` buttons with key letter, checkboxes, radios, inputs, keyboard | prototype ✅ |
+| 4 | windows and the exploding open/close, whole-cell steps, still under reduced motion | next |
 | 5 | themes: PRESS F1, Back to 1985, BURN-IN, COLD CASE (prototype values in) | — |
 | 6 | docs on GitHub Pages, adoption in press-f1 first | — |
 
@@ -116,6 +116,52 @@ count in cells like text.
 
 Theme variables for parts: `--cf-bar`, `--cf-bar-empty`, `--cf-spark`,
 `--cf-spin`, `--cf-th`, `--cf-th-weight`.
+
+## Controls
+
+Real buttons, checkboxes, radios and text inputs, drawn in cells. They work
+on their own or inside a box, where they count in cells like text.
+
+```html
+<pre class="tui" data-tui="box" data-title="Save As" data-title-align="center">
+File name: <span data-tui="input" data-cols="16" data-key="n" data-label="File name"><input value="REPORT.TXT"></span>
+<label data-tui="check" data-key="b"><input type="checkbox" checked> Make backup</label>
+<label data-tui="radio" data-key="a"><input type="radio" name="fmt" checked> ASCII</label>
+::right <button data-tui="button" data-key="o" data-default>OK</button> <button data-tui="button" data-key="c" data-cancel>Cancel</button>
+</pre>
+```
+
+```
+┌─────────── Save As ───────────┐
+│ File name: [REPORT.TXT      ] │
+│ [x] Make backup               │
+│ (•) ASCII                     │
+│             [ OK ] [ Cancel ] │
+└───────────────────────────────┘
+```
+
+| control | markup | cells |
+|---|---|---|
+| button | `<button data-tui="button">OK</button>` (any element works; it gets `role="button"`) | `[ OK ]` = label + 4 |
+| check | `<label data-tui="check"><input type="checkbox"> Label</label>` | `[x] Label`; `[-]` when indeterminate |
+| radio | `<label data-tui="radio"><input type="radio" name="g"> Label</label>` | `(•) Label`; the whole group redraws |
+| input | `<span data-tui="input" data-cols="16"><input></span>` | `[` + 16 + `]`; the field is exactly `16ch` |
+
+- `data-key="o"`: the first matching letter of the label takes the accent.
+  Inside a box, pressing that letter presses the control (unless you are
+  typing in a field); **Alt+letter** works from anywhere, matched by physical
+  key so macOS Option works too. The control gets `aria-keyshortcuts`.
+- Arrow keys move between the buttons of a box. **Enter** in a field presses
+  the `data-default` button; **Esc** presses the `data-cancel` button.
+  Disabled controls are skipped.
+- Focus shows as inverted cells. A box line starting with `::right ` or
+  `::center ` is placed that way in whole cells (for button rows).
+- The controls are the real elements, never copies: listeners you add, focus,
+  the caret and typed values all survive a redraw.
+
+Theme variables for controls: `--cf-key`, `--cf-key-weight`, `--cf-key-deco`,
+`--cf-mark`, `--cf-default`, `--cf-focus-bg`, `--cf-focus-fg`, `--cf-dim`,
+`--cf-field-focus`.
 
 ## Run
 
