@@ -20,3 +20,22 @@ button:hover { border-color: #fc5; }
 .k { color: #fc5; text-decoration: underline; }
 .desk { height: 20lh; font: 14px/1.2 ui-monospace, "SF Mono", Menlo, monospace; margin-bottom: 8px; }
 .desk > .tui[data-cols="fill"] { margin: 0; }
+
+/* docs page */
+.toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 28px 0 0;
+  padding: 10px 0; background: #161616; border-bottom: 1px solid #2a2a2a; font: 13px ui-monospace, Menlo, monospace; }
+.toc a { color: #cfcfcf; text-decoration: none; }
+.toc a:hover { color: #fc5; }
+section { scroll-margin-top: 52px; }
+pre.code, details.code pre { font: 12.5px/1.5 ui-monospace, Menlo, monospace; color: #d8d8d8; background: #0d0d0d;
+  padding: 12px 16px; margin: 0 0 14px; overflow-x: auto; white-space: pre; }
+details.code { position: relative; margin: -4px 0 16px; }
+details.code summary { cursor: pointer; font: 12px ui-monospace, Menlo, monospace; color: #9a9a9a; padding: 4px 0; }
+details.code summary:hover { color: #fc5; }
+details.code .copy { position: absolute; right: 0; top: 0; z-index: 1; padding: 2px 10px; }
+.ref table { border-collapse: collapse; width: 100%; margin: 0 0 22px; font-size: 14px; }
+.ref caption { text-align: left; font: 600 13px ui-monospace, Menlo, monospace; color: #fff; padding: 0 0 6px; }
+.ref th, .ref td { text-align: left; vertical-align: top; padding: 6px 10px; border-top: 1px solid #2a2a2a; }
+.ref th { color: #9a9a9a; font-weight: 500; }
+footer { margin-top: 56px; color: #777; font: 12px ui-monospace, Menlo, monospace; }
+footer a { color: #9a9a9a; }

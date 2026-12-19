@@ -148,8 +148,8 @@
       pre.innerHTML = [
         `Text with an <span class="cf-a">accent</span> and <span class="cf-h">highlight</span>`,
         `LOAD <span data-tui="bar" data-value="0.6" data-cols="12" data-percent></span>`,
-        `<label data-tui="check" data-key="s"><input type="checkbox" name="s${n}" checked> Sound</label>`,
-        `::right <button data-tui="button" data-key="o" data-default>OK</button> <button data-tui="button" data-key="c">Cancel</button>`,
+        `<label data-tui="check" data-hotkey="s"><input type="checkbox" name="s${n}" checked> Sound</label>`,
+        `::right <button data-tui="button" data-hotkey="o" data-default>OK</button> <button data-tui="button" data-hotkey="c">Cancel</button>`,
       ].join('\n');
       row.appendChild(pre);
     }

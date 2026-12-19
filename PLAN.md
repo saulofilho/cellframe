@@ -104,7 +104,7 @@ JavaScript: `Cellframe.render(el)`, `Cellframe.set(el, content)`,
 
 ### Phase 3 — controls inside boxes ✅ (prototype)
 - `[ OK ]` buttons: real `<button>` elements drawn as cells, with the accent
-  key letter (`data-key="O"`) underlined/coloured and bound to Alt+key or the
+  key letter (`data-hotkey="O"`) underlined/coloured and bound to Alt+key or the
   bare key inside a focused box. Focus shows as inverted cells.
 - Checkboxes `[x]` / `[ ]` and radios `(•)` / `( )`: real inputs, drawn glyphs.
 - Text inputs `[________]` with a block cursor; width in cells.
@@ -158,12 +158,27 @@ tunes them against each project and picks fonts.
   Back to 1985 draw their fonts on canvas). Projects may set `--cf-font`,
   and the Phase 0 check warns on any glyph that does not fit.
 
-### Phase 6 — docs on GitHub Pages and first adoption
+### Phase 6 — docs on GitHub Pages and first adoption ✅
 - The demo page becomes the docs: every part, every attribute, the four
   themes side by side, copyable markup.
 - Adopt in one project first — suggested **press-f1** (its BIOS screens are
   boxes and bars already) — by copying `src/` in (no shared CDN, each project
   stays self-contained), then the other three.
+
+Done in v0.6:
+- `index.html` is the docs: a table of contents, "Get started", every example
+  with its own markup under it (copied by `docs.js` *before* Cellframe draws,
+  so it is exactly what you write) and a Copy button, and a reference of every
+  attribute and JS call. `.nojekyll` lets Pages serve it as is.
+- Renamed `data-key` → **`data-hotkey`**: press-f1 (and any page with its own
+  keypad) already uses `data-key` for the key a button sends.
+- New **`data-keys="alt"`**: the page owns the keyboard; inside such a block
+  only Alt+letter is handled.
+- press-f1: front panel and keypad are two double boxes in the PRESS F1
+  theme, copied into `press-f1/vendor/cellframe/`. Switches show on (yellow)
+  and off (grey), like Setup's value and dim attributes.
+- Still to do: adopt in back-to-1985, burn-in and cold-case-fm1; turn Pages
+  on in the repo settings (a step for the owner).
 
 ## Known risks
 

@@ -4,27 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cellframe — a TUI kit for the web</title>
+<meta name="description" content="Cellframe: a framework-free kit that draws boxes, tables, bars, sparklines, spinners, controls and exploding windows in box-drawing characters, measured in whole monospace cells.">
 <link rel="stylesheet" href="src/cellframe.css">
 <link rel="stylesheet" href="src/themes.css">
 <link rel="stylesheet" href="demo.css">
+<script defer src="docs.js"></script>
 <script defer src="src/cellframe.js"></script>
 <script defer src="demo.js"></script>
 </head>
 <body>
 <header>
-  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–5 prototype" data-foot-align="right">
+  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="v0.6 · docs" data-foot-align="right">
 A framework-free TUI kit for the web.
 Boxes, tables, bars, sparklines, spinners,
 buttons and windows, drawn in whole cells.
 </pre>
-  <p>Same markup in every project; the theme gives the look. This page is the working prototype of
-  <b>Phase 0</b> (cell model), <b>Phase 1</b> (box) and <b>Phase 2</b> (table, bar, spark, spin),
-  <b>Phase 3</b> (controls), <b>Phase 4</b> (windows) and <b>Phase 5</b> (themes).
-  See <a href="PLAN.md">PLAN.md</a>.</p>
+  <p>Same markup in every project; the theme gives the look. This page is the documentation and a working
+  demo of every part. Written from scratch, with no frameworks and no build step.
+  The plan is in <a href="PLAN.md">PLAN.md</a>.</p>
 </header>
 
+<nav class="toc" aria-label="Contents">
+  <a href="#start">Get started</a> <a href="#themes">Themes</a> <a href="#boxes">Boxes</a>
+  <a href="#tables">Tables</a> <a href="#bars">Bars</a> <a href="#sparks">Sparks &amp; spinners</a>
+  <a href="#controls">Controls</a> <a href="#windows">Windows</a> <a href="#live">Live</a>
+  <a href="#reference">Reference</a> <a href="https://github.com/saulofilho/cellframe">GitHub</a>
+</nav>
+
 <main>
-<section>
+<section id="start">
+  <h2>Get started</h2>
+  <p>No build step and nothing to install. Copy <code>src/</code> into your project (each project keeps its own
+  copy) and add three lines:</p>
+  <pre class="code"><code>&lt;link rel="stylesheet" href="cellframe/cellframe.css"&gt;
+&lt;link rel="stylesheet" href="cellframe/themes.css"&gt;
+&lt;script defer src="cellframe/cellframe.js"&gt;&lt;/script&gt;</code></pre>
+  <p>Then write the words and say what to draw. Every example below has its markup under it.</p>
+  <div class="row ex" data-cf-theme="press-f1">
+    <pre class="tui" data-tui="box" data-weight="double" data-title="STATUS">
+CPU    : <span class="cf-a">AM-486DX/66</span>
+MEMORY : 16384K OK
+---
+IDE0   : QUANTUM 540A
+</pre>
+  </div>
+  <p>Screen readers get the words; the drawn edges are hidden from them. Boxes redraw when they resize, when fonts
+  load, and when nodes or attributes change.</p>
+</section>
+
+<section id="themes">
   <h2>Theme sheet</h2>
   <p>Each theme takes its colours from its project's own palette. Inside a theme, <code>data-cf-tone="alert"</code>
   or <code>"pop"</code> gives a box the theme's warning or popup colours. Every pair passes WCAG contrast
@@ -32,7 +60,7 @@ buttons and windows, drawn in whole cells.
   <div id="sheet"></div>
 </section>
 
-<section>
+<section id="boxes">
   <h2>Four weights × four themes</h2>
   <p>Every box below is inserted by script after load, so the MutationObserver draws it.</p>
   <div id="matrix"></div>
@@ -40,7 +68,7 @@ buttons and windows, drawn in whole cells.
 
 <section>
   <h2>Notched titles and feet</h2>
-  <div class="row" data-cf-theme="cold-case">
+  <div class="row ex" data-cf-theme="cold-case">
     <pre class="tui" data-tui="box" data-title="LEFT" data-foot="foot">title on the left
 (the default)</pre>
     <pre class="tui" data-tui="box" data-weight="heavy" data-title="CENTRE" data-title-align="center" data-foot="foot" data-foot-align="center">title and foot
@@ -60,7 +88,7 @@ cuts the label…</pre>
 <section>
   <h2>Fill the container</h2>
   <p><code>data-cols="fill"</code> takes as many whole cells as fit. Drag the corner of the frame.</p>
-  <div class="resizer" data-cf-theme="burn-in">
+  <div class="resizer ex" data-cf-theme="burn-in">
     <pre class="tui" data-tui="box" data-weight="heavy" data-cols="fill" data-title="ORBITAL SYSTEMS · NODE 07" data-title-align="center" data-foot="width in whole cells" data-foot-align="center">
 SIGNAL  ▁▂▃▅▇█▇▅▃▂▁▂▃▅▇█▇▅
 YIELD   <span class="cf-a">██████████████</span>░░ 88%
@@ -70,18 +98,18 @@ YIELD   <span class="cf-a">██████████████</span>░�
   </div>
 </section>
 
-<section>
+<section id="tables">
   <h2>Tables</h2>
   <p>Cells split by <code>|</code>; the first row is the header. <code>data-align="l r c"</code> per column.
   Screen readers get a real <code>&lt;table&gt;</code>; the drawing is hidden from them.</p>
-  <div class="row" data-cf-theme="back-to-1985">
+  <div class="row ex" data-cf-theme="back-to-1985">
     <pre class="tui" data-tui="table" data-title="C:\WINDOWS" data-align="l r r">NAME        | SIZE | DATE
 CALC.EXE    | 12K  | 11-20-85
 CLOCK.EXE   | 9K   | 11-20-85
 PAINT.EXE   | 140K | 11-20-85
 REVERSI.EXE | 18K  | 11-20-85</pre>
   </div>
-  <div class="row" data-cf-theme="press-f1">
+  <div class="row ex" data-cf-theme="press-f1">
     <pre class="tui" data-tui="table" data-weight="double" data-title="ALLIED MEGABITS BIOS" data-title-align="center" data-align="l l r">DEVICE | TYPE         | SIZE
 IDE0   | QUANTUM 540A | 540M
 IDE1   | NONE         | —
@@ -89,7 +117,7 @@ IDE1   | NONE         | —
 FDD A  | 1.44M 3½"    | 1440K
 FDD B  | NONE         | —</pre>
   </div>
-  <div class="row" data-cf-theme="cold-case">
+  <div class="row ex" data-cf-theme="cold-case">
     <pre class="tui" data-tui="table" data-weight="round" data-title="SUSPECTS" data-foot="case 004" data-foot-align="right" data-align="l c l">WHO              | SEEN  | ALIBI
 THE SAXOPHONIST  | 02:14 | <span class="cf-a">none</span>
 THE BARMAN       | 01:50 | the till
@@ -97,11 +125,11 @@ THE WIDOW        | —     | the rain</pre>
   </div>
 </section>
 
-<section>
+<section id="bars">
   <h2>Bars</h2>
   <p><code>data-value</code> / <code>data-max</code> in whole cells; <code>data-fine</code> adds eighth blocks;
   <code>data-value="busy"</code> steps one cell per tick and stands still under reduced motion.</p>
-  <div class="row" data-cf-theme="press-f1">
+  <div class="row ex" data-cf-theme="press-f1">
     <pre class="tui" data-tui="box" data-weight="double" data-title="MEMORY TEST">BASE    <span data-tui="bar" data-value="640" data-max="640" data-cols="20" data-percent data-label="Base memory"></span>
 EXT     <span data-tui="bar" data-value="0.73" data-cols="20" data-percent data-label="Extended memory"></span>
 FINE    <span data-tui="bar" data-value="0.731" data-cols="20" data-fine data-percent data-label="Fine bar"></span>
@@ -110,9 +138,9 @@ SCAN    <span data-tui="bar" data-value="busy" data-cols="20" data-size="4" data
   </div>
 </section>
 
-<section>
+<section id="sparks">
   <h2>Sparks and spinners</h2>
-  <div class="row" data-cf-theme="burn-in">
+  <div class="row ex" data-cf-theme="burn-in">
     <pre class="tui" data-tui="box" data-weight="heavy" data-title="ORBITAL SYSTEMS · NODE 07" data-foot="compliance is wellness">SIGNAL  <span data-tui="spark" data-label="Signal">1 2 4 6 8 9 8 6 4 2 1 2 4 6 8</span>
 STAFF   <span data-tui="spark" data-values="9 8 7 6 5 4 3 2 1" data-label="Staff"></span> <span class="cf-a">DECLINING</span>
 YIELD   <span id="yield" data-tui="bar" data-value="0.88" data-cols="16" data-percent data-label="Yield"></span>
@@ -121,89 +149,89 @@ YIELD   <span id="yield" data-tui="bar" data-value="0.88" data-cols="16" data-pe
   </div>
   <p class="controls"><label>yield <input id="r-yield" type="range" min="0" max="100" value="88"></label>
     <span>The slider changes <code>data-value</code> on the bar inside the box; the box redraws.</span></p>
-  <p data-cf-theme="cold-case" class="inline-demo">Inline, outside a box:
+  <p data-cf-theme="cold-case" class="inline-demo ex">Inline, outside a box:
     <span data-tui="spin" data-label="dialling the precinct"></span> ·
     rain <span data-tui="spark" data-values="2 3 5 8 7 9 6 4"></span> ·
     <span data-tui="bar" data-value="3" data-max="5" data-cols="10" data-label="Clues"></span> 3/5 clues</p>
 </section>
 
-<section>
+<section id="controls">
   <h2>Controls</h2>
   <p>Real buttons, checkboxes, radios and inputs, drawn in cells. Press the <span class="k">accented letter</span>
   inside a box (or Alt+letter anywhere), arrows move between buttons, Enter in a field presses the default button,
   Esc the cancel button. <code>::right</code> / <code>::center</code> at the start of a line place it in whole cells.</p>
-  <div class="row" data-cf-theme="back-to-1985">
+  <div class="row ex" data-cf-theme="back-to-1985">
     <pre class="tui" id="dlg-save" data-tui="box" data-title="Save As" data-title-align="center">
-File name: <span data-tui="input" data-cols="16" data-key="n" data-label="File name"><input value="REPORT.TXT"></span>
+File name: <span data-tui="input" data-cols="16" data-hotkey="n" data-label="File name"><input value="REPORT.TXT"></span>
 
-<label data-tui="check" data-key="b"><input type="checkbox" checked> Make backup</label>
-<label data-tui="check" data-key="t"><input type="checkbox"> Text only</label>
+<label data-tui="check" data-hotkey="b"><input type="checkbox" checked> Make backup</label>
+<label data-tui="check" data-hotkey="t"><input type="checkbox"> Text only</label>
 
-::right <button data-tui="button" data-key="o" data-default>OK</button> <button data-tui="button" data-key="c" data-cancel>Cancel</button></pre>
+::right <button data-tui="button" data-hotkey="o" data-default>OK</button> <button data-tui="button" data-hotkey="c" data-cancel>Cancel</button></pre>
   </div>
-  <div class="row" data-cf-theme="press-f1">
+  <div class="row ex" data-cf-theme="press-f1">
     <pre class="tui" data-tui="box" data-weight="double" data-title="BIOS FEATURES SETUP" data-title-align="center" data-foot="Esc: discard" data-foot-align="right">
-Boot sequence   <label data-tui="radio" data-key="a"><input type="radio" name="boot" value="ac"> A, C</label>   <label data-tui="radio" data-key="c"><input type="radio" name="boot" value="ca" checked> C, A</label>
+Boot sequence   <label data-tui="radio" data-hotkey="a"><input type="radio" name="boot" value="ac"> A, C</label>   <label data-tui="radio" data-hotkey="c"><input type="radio" name="boot" value="ca" checked> C, A</label>
 ---
-<label data-tui="check" data-key="q"><input type="checkbox" checked> Quick power on self test</label>
-<label data-tui="check" data-key="v"><input type="checkbox"> Virus warning</label>
-<label data-tui="check" data-key="t"><input type="checkbox" disabled> Turbo (locked)</label>
+<label data-tui="check" data-hotkey="q"><input type="checkbox" checked> Quick power on self test</label>
+<label data-tui="check" data-hotkey="v"><input type="checkbox"> Virus warning</label>
+<label data-tui="check" data-hotkey="t"><input type="checkbox" disabled> Turbo (locked)</label>
 ===
-::center <button data-tui="button" data-key="s" data-default>Save &amp; Exit</button>  <button data-tui="button" data-key="d" data-cancel>Discard</button></pre>
+::center <button data-tui="button" data-hotkey="s" data-default>Save &amp; Exit</button>  <button data-tui="button" data-hotkey="d" data-cancel>Discard</button></pre>
   </div>
-  <div class="row" data-cf-theme="burn-in">
+  <div class="row ex" data-cf-theme="burn-in">
     <pre class="tui" data-tui="box" data-weight="heavy" data-title="ORBITAL SYSTEMS · ACCESS">
-EMPLOYEE ID  <span data-tui="input" data-cols="10" data-key="i" data-label="Employee ID"><input placeholder="0000-0000"></span>
-<label data-tui="check" data-key="w"><input type="checkbox"> I accept wellness monitoring</label>
-::right <button data-tui="button" data-key="y" data-default>Comply</button></pre>
+EMPLOYEE ID  <span data-tui="input" data-cols="10" data-hotkey="i" data-label="Employee ID"><input placeholder="0000-0000"></span>
+<label data-tui="check" data-hotkey="w"><input type="checkbox"> I accept wellness monitoring</label>
+::right <button data-tui="button" data-hotkey="y" data-default>Comply</button></pre>
   </div>
-  <div class="row" data-cf-theme="cold-case">
+  <div class="row ex" data-cf-theme="cold-case">
     <pre class="tui" data-tui="box" data-weight="round" data-title="CASE FILE 004">
 WHO     : <span class="cf-a">THE SAXOPHONIST</span>
-::center <button data-tui="button" data-key="l">Listen</button> <button data-tui="button" data-key="a">Accuse</button> <button data-tui="button" data-key="w" disabled>Wait</button></pre>
+::center <button data-tui="button" data-hotkey="l">Listen</button> <button data-tui="button" data-hotkey="a">Accuse</button> <button data-tui="button" data-hotkey="w" disabled>Wait</button></pre>
   </div>
   <p class="controls"><button id="b-redraw">redraw the Save As box</button>
     <span>Redrawing keeps focus, caret and listeners: the controls are the real elements.</span></p>
   <pre id="log" class="report" aria-live="polite">events appear here</pre>
 </section>
 
-<section>
+<section id="windows">
   <h2>Windows</h2>
   <p>A window is a box with a centred title, an optional close glyph <code>[■]</code> and a shadow of dimmed cells.
   It sits on its desk's cell grid (<code>data-x</code>, <code>data-y</code>, or <code>center</code>) and opens and
   closes by exploding in whole-cell steps with no easing. Under reduced motion it just appears.
   Esc closes; a modal window keeps Tab inside it; clicking a window brings it to the front.</p>
-  <div class="desk cf-desk" data-cf-theme="press-f1">
-    <pre class="tui" data-tui="box" data-cols="fill" data-weight="double" data-title="ALLIED MEGABITS CMOS SETUP UTILITY" data-title-align="center">::center <button data-tui="button" data-key="a" data-tui-open="w-bios">About</button>  <button data-tui="button" data-key="s" data-tui-open="w-cmos">Save &amp; Exit</button></pre>
+  <div class="desk cf-desk ex" data-cf-theme="press-f1">
+    <pre class="tui" data-tui="box" data-cols="fill" data-weight="double" data-title="ALLIED MEGABITS CMOS SETUP UTILITY" data-title-align="center">::center <button data-tui="button" data-hotkey="a" data-tui-open="w-bios">About</button>  <button data-tui="button" data-hotkey="s" data-tui-open="w-cmos">Save &amp; Exit</button></pre>
     <pre class="tui" id="w-bios" data-tui="window" data-title="ABOUT" data-close data-shadow data-x="3" data-y="4" hidden>
 ALLIED MEGABITS BIOS v4.51PG
 Copyright (C) 1984-99, Allied Megabits
 ---
 CPU    : <span class="cf-a">AM-486DX/66</span>
 MEMORY : <span data-tui="bar" data-value="1" data-cols="12"></span> 16384K
-::right <button data-tui="button" data-key="o" data-default data-tui-close>OK</button></pre>
+::right <button data-tui="button" data-hotkey="o" data-default data-tui-close>OK</button></pre>
     <pre class="tui" id="w-cmos" data-tui="window" data-cf-tone="alert" data-title="SAVE" data-modal data-shadow data-x="center" data-y="center" hidden>
 SAVE to CMOS and EXIT (Y/N)?
 
-::center <button data-tui="button" data-key="y" data-default data-tui-close>Yes</button>  <button data-tui="button" data-key="n" data-cancel data-tui-close>No</button></pre>
+::center <button data-tui="button" data-hotkey="y" data-default data-tui-close>Yes</button>  <button data-tui="button" data-hotkey="n" data-cancel data-tui-close>No</button></pre>
   </div>
 
-  <div class="desk cf-desk" data-cf-theme="back-to-1985">
-    <pre class="tui" data-tui="box" data-cols="fill" data-title="MS-DOS Executive" data-title-align="center">::right <button data-tui="button" data-key="b" data-tui-open="w-about85">About</button> <button data-tui="button" data-key="n" data-tui-open="w-note85">Notepad</button></pre>
+  <div class="desk cf-desk ex" data-cf-theme="back-to-1985">
+    <pre class="tui" data-tui="box" data-cols="fill" data-title="MS-DOS Executive" data-title-align="center">::right <button data-tui="button" data-hotkey="b" data-tui-open="w-about85">About</button> <button data-tui="button" data-hotkey="n" data-tui-open="w-note85">Notepad</button></pre>
     <pre class="tui" id="w-about85" data-tui="window" data-weight="light" data-title="About" data-close data-x="4" data-y="4" hidden>
 MS-DOS Executive
 Version 1.01
 
-::center <button data-tui="button" data-key="o" data-default data-tui-close>OK</button></pre>
+::center <button data-tui="button" data-hotkey="o" data-default data-tui-close>OK</button></pre>
     <pre class="tui" id="w-note85" data-tui="window" data-weight="light" data-title="NOTEPAD - TODO.TXT" data-close data-x="14" data-y="7" hidden>
 - buy a 1.2M floppy
 - back up C:\WINDOWS
-- <label data-tui="check" data-key="r"><input type="checkbox"> return the mouse</label>
-Title: <span data-tui="input" data-cols="18" data-key="t" data-label="Title"><input value="TODO.TXT"></span></pre>
+- <label data-tui="check" data-hotkey="r"><input type="checkbox"> return the mouse</label>
+Title: <span data-tui="input" data-cols="18" data-hotkey="t" data-label="Title"><input value="TODO.TXT"></span></pre>
   </div>
 </section>
 
-<section>
+<section id="live">
   <h2>Live changes</h2>
   <div class="row" data-cf-theme="back-to-1985" id="live-row">
     <pre class="tui" id="live" data-tui="box" data-title="MS-DOS Executive" data-title-align="center" data-rows="4">Change me with the
@@ -219,11 +247,56 @@ buttons on the right.</pre>
   </p>
 </section>
 
-<section>
+<section id="cells">
   <h2>Cell model</h2>
   <p>One cell measured per font; box glyphs checked to be one cell wide.</p>
   <pre id="cells" class="report"></pre>
 </section>
+<section id="reference">
+  <h2>Reference</h2>
+  <div class="ref">
+  <table>
+    <caption>Blocks: <code>&lt;pre class="tui" data-tui="…"&gt;</code></caption>
+    <tr><th>part</th><th>what it draws</th><th>own attributes</th></tr>
+    <tr><td><code>box</code></td><td>edges in four weights, notched title and foot; <code>---</code> / <code>===</code> rules; <code>::right</code> / <code>::center</code> lines</td><td>—</td></tr>
+    <tr><td><code>table</code></td><td>cells split by <code>|</code>, first row the header, joins in the box weight, a hidden real <code>&lt;table&gt;</code></td><td><code>data-align="l r c"</code>, <code>data-header="0"</code></td></tr>
+    <tr><td><code>window</code></td><td>a box with a centred title, opened and closed by exploding in whole cells</td><td><code>data-close</code>, <code>data-shadow</code>, <code>data-x</code>, <code>data-y</code>, <code>data-modal</code>, <code>data-steps</code>, <code>data-step</code>, <code>data-esc</code>, <code>hidden</code></td></tr>
+  </table>
+  <table>
+    <caption>Every block</caption>
+    <tr><th>attribute</th><th>values</th><th>default</th></tr>
+    <tr><td><code>data-weight</code></td><td><code>light</code> ┌─┐ · <code>heavy</code> ┏━┓ · <code>double</code> ╔═╗ · <code>round</code> ╭─╮</td><td>light (window: double)</td></tr>
+    <tr><td><code>data-title</code> / <code>data-foot</code></td><td>text notched into the top / bottom edge</td><td>none</td></tr>
+    <tr><td><code>data-title-align</code> / <code>data-foot-align</code></td><td><code>left</code> · <code>center</code> · <code>right</code></td><td>left (window: center)</td></tr>
+    <tr><td><code>data-cols</code></td><td>outer width in cells, or <code>fill</code></td><td>fit content</td></tr>
+    <tr><td><code>data-rows</code> / <code>data-pad</code></td><td>minimum inner rows / inner padding in cells</td><td>content / 1</td></tr>
+    <tr><td><code>data-keys="alt"</code></td><td>the page owns the keyboard: only Alt+letter works inside</td><td>off</td></tr>
+  </table>
+  <table>
+    <caption>Inline parts: inside a block they count in cells like text</caption>
+    <tr><th>part</th><th>markup</th><th>attributes</th></tr>
+    <tr><td><code>bar</code></td><td><code>&lt;span data-tui="bar" data-value="0.7"&gt;</code></td><td><code>data-value</code> (or <code>busy</code>), <code>data-max</code>, <code>data-cols</code>, <code>data-fine</code>, <code>data-percent</code>, <code>data-full</code>, <code>data-empty</code>, <code>data-size</code>, <code>data-rate</code>, <code>data-label</code></td></tr>
+    <tr><td><code>spark</code></td><td><code>&lt;span data-tui="spark"&gt;1 3 5&lt;/span&gt;</code></td><td><code>data-values</code>, <code>data-min</code>, <code>data-max</code>, <code>data-cols</code>, <code>data-label</code></td></tr>
+    <tr><td><code>spin</code></td><td><code>&lt;span data-tui="spin"&gt;</code></td><td><code>data-frames</code> (<code>braille</code>, <code>line</code>, <code>quarter</code>, <code>shade</code>, or glyphs), <code>data-rate</code>, <code>data-label</code></td></tr>
+    <tr><td><code>button</code></td><td><code>&lt;button data-tui="button"&gt;OK&lt;/button&gt;</code></td><td><code>data-hotkey</code>, <code>data-default</code>, <code>data-cancel</code>, <code>data-tui-open</code>, <code>data-tui-close</code>, <code>disabled</code></td></tr>
+    <tr><td><code>check</code> / <code>radio</code></td><td><code>&lt;label data-tui="check"&gt;&lt;input type="checkbox"&gt; Label&lt;/label&gt;</code></td><td><code>data-hotkey</code></td></tr>
+    <tr><td><code>input</code></td><td><code>&lt;span data-tui="input"&gt;&lt;input&gt;&lt;/span&gt;</code></td><td><code>data-cols</code>, <code>data-hotkey</code>, <code>data-label</code></td></tr>
+  </table>
+  <table>
+    <caption>JavaScript: <code>window.Cellframe</code></caption>
+    <tr><th>call</th><th>does</th></tr>
+    <tr><td><code>Cellframe.set(el, text)</code></td><td>replaces a block's words and redraws it</td></tr>
+    <tr><td><code>Cellframe.open(win)</code> / <code>close(win)</code></td><td>explode a window open or shut; promises; events <code>cf-open</code> / <code>cf-close</code></td></tr>
+    <tr><td><code>Cellframe.refresh()</code></td><td>re-measures the cell and redraws everything</td></tr>
+    <tr><td><code>Cellframe.measure(el)</code></td><td>the cell of an element's font: <code>{w, h, ok, off}</code></td></tr>
+  </table>
+  <p>Themes: <code>data-cf-theme</code> = <code>press-f1</code> · <code>back-to-1985</code> · <code>burn-in</code> · <code>cold-case</code>;
+  tones <code>data-cf-tone</code> = <code>alert</code> · <code>pop</code>. The variables are listed at the top of
+  <a href="src/themes.css">src/themes.css</a>. The whole plan is in <a href="PLAN.md">PLAN.md</a>.</p>
+  </div>
+</section>
 </main>
+
+<footer>Cellframe · written from scratch, no frameworks · <a href="https://github.com/saulofilho/cellframe">source</a></footer>
 </body>
 </html>

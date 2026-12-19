@@ -37,15 +37,35 @@ attributes are added or changed.
 
 | phase | what | state |
 |---|---|---|
-| 0 | cell model: measure a cell, check box glyphs are one cell wide | prototype ✅ |
-| 1 | `box`: light ┌─┐ heavy ┏━┓ double ╔═╗ round ╭─╮, notched title and foot, rules, fill | prototype ✅ |
-| 2 | `table`, `bar` (+ busy bar), `spark`, `spin`, and parts inside boxes | prototype ✅ |
-| 3 | controls: `[ OK ]` buttons with key letter, checkboxes, radios, inputs, keyboard | prototype ✅ |
-| 4 | windows: close glyph, shadow, cell-grid placement, stacking, modal, exploding open/close | prototype ✅ |
+| 0 | cell model: measure a cell, check box glyphs are one cell wide | ✅ |
+| 1 | `box`: light ┌─┐ heavy ┏━┓ double ╔═╗ round ╭─╮, notched title and foot, rules, fill | ✅ |
+| 2 | `table`, `bar` (+ busy bar), `spark`, `spin`, and parts inside boxes | ✅ |
+| 3 | controls: `[ OK ]` buttons with key letter, checkboxes, radios, inputs, keyboard | ✅ |
+| 4 | windows: close glyph, shadow, cell-grid placement, stacking, modal, exploding open/close | ✅ |
 | 5 | themes from each project's palette, `alert` / `pop` tones, contrast tests | ✅ |
-| 6 | docs on GitHub Pages, adoption in press-f1 first | next |
+| 6 | docs page with copyable markup, ready for GitHub Pages; adopted in press-f1 | ✅ |
 
-The whole plan is in [PLAN.md](PLAN.md).
+The whole plan is in [PLAN.md](PLAN.md). Next: adopt it in back-to-1985,
+burn-in and cold-case-fm1.
+
+## Use it in a project
+
+No build step and nothing to install. Copy the three files in `src/` into
+the project (each project keeps its own copy; there is no shared CDN) and add:
+
+```html
+<link rel="stylesheet" href="vendor/cellframe/cellframe.css">
+<link rel="stylesheet" href="vendor/cellframe/themes.css">
+<script defer src="vendor/cellframe/cellframe.js"></script>
+```
+
+The docs page (`index.html`) shows every part with its markup under it and a
+Copy button. It is a static page, so GitHub Pages can serve it straight from
+the root of `main` (a `.nojekyll` file is included).
+
+First adopter: **press-f1**, whose front panel and keypad under the screen
+are Cellframe boxes in the PRESS F1 theme, with `data-keys="alt"` because the
+page's own BIOS screen owns the keyboard.
 
 ## Box attributes
 
@@ -124,10 +144,10 @@ on their own or inside a box, where they count in cells like text.
 
 ```html
 <pre class="tui" data-tui="box" data-title="Save As" data-title-align="center">
-File name: <span data-tui="input" data-cols="16" data-key="n" data-label="File name"><input value="REPORT.TXT"></span>
-<label data-tui="check" data-key="b"><input type="checkbox" checked> Make backup</label>
-<label data-tui="radio" data-key="a"><input type="radio" name="fmt" checked> ASCII</label>
-::right <button data-tui="button" data-key="o" data-default>OK</button> <button data-tui="button" data-key="c" data-cancel>Cancel</button>
+File name: <span data-tui="input" data-cols="16" data-hotkey="n" data-label="File name"><input value="REPORT.TXT"></span>
+<label data-tui="check" data-hotkey="b"><input type="checkbox" checked> Make backup</label>
+<label data-tui="radio" data-hotkey="a"><input type="radio" name="fmt" checked> ASCII</label>
+::right <button data-tui="button" data-hotkey="o" data-default>OK</button> <button data-tui="button" data-hotkey="c" data-cancel>Cancel</button>
 </pre>
 ```
 
@@ -147,10 +167,13 @@ File name: <span data-tui="input" data-cols="16" data-key="n" data-label="File n
 | radio | `<label data-tui="radio"><input type="radio" name="g"> Label</label>` | `(•) Label`; the whole group redraws |
 | input | `<span data-tui="input" data-cols="16"><input></span>` | `[` + 16 + `]`; the field is exactly `16ch` |
 
-- `data-key="o"`: the first matching letter of the label takes the accent.
+- `data-hotkey="o"`: the first matching letter of the label takes the accent.
   Inside a box, pressing that letter presses the control (unless you are
   typing in a field); **Alt+letter** works from anywhere, matched by physical
   key so macOS Option works too. The control gets `aria-keyshortcuts`.
+- `data-keys="alt"` on a block (or any ancestor): the page owns the
+  keyboard, so inside it only Alt+letter works (no bare letters, arrows,
+  Enter or Esc). Use it when the page has its own key handling.
 - Arrow keys move between the buttons of a box. **Enter** in a field presses
   the `data-default` button; **Esc** presses the `data-cancel` button.
   Disabled controls are skipped.
@@ -167,11 +190,11 @@ Theme variables for controls: `--cf-key`, `--cf-key-weight`, `--cf-key-deco`,
 
 ```html
 <div class="cf-desk" data-cf-theme="press-f1" style="height: 20lh">
-  <button data-tui="button" data-key="s" data-tui-open="w-save">Save &amp; Exit</button>
+  <button data-tui="button" data-hotkey="s" data-tui-open="w-save">Save &amp; Exit</button>
   <pre class="tui" id="w-save" data-tui="window" data-title="SAVE" data-modal data-shadow
        data-x="center" data-y="center" hidden>
 SAVE to CMOS and EXIT (Y/N)?
-::center <button data-tui="button" data-key="y" data-default data-tui-close>Yes</button>  <button data-tui="button" data-key="n" data-cancel data-tui-close>No</button>
+::center <button data-tui="button" data-hotkey="y" data-default data-tui-close>Yes</button>  <button data-tui="button" data-hotkey="n" data-cancel data-tui-close>No</button>
 </pre>
 </div>
 ```

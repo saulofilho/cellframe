@@ -8,7 +8,7 @@
  *   <span data-tui="bar" data-value="0.88" data-cols="16" data-percent></span>
  *   <span data-tui="spark" data-values="1 3 5 8 5 3"></span>
  *   <span data-tui="spin" data-label="Loading"></span>
- *   <button data-tui="button" data-key="O">OK</button>
+ *   <button data-tui="button" data-hotkey="o">OK</button>
  *   <label data-tui="check"><input type="checkbox"> Sound</label>
  *   <span data-tui="input" data-cols="12"><input></span>
  *   <pre class="tui" data-tui="window" data-title="ABOUT" data-close hidden>…</pre>
@@ -645,7 +645,7 @@
     if (i < c.length - 1) f.appendChild(document.createTextNode(c.slice(i + 1).join('')));
   }
   const labelOf = (el) => sourceText(el).replace(/\s+/g, ' ').trim();
-  const shortcut = (el) => { if (el.dataset.key) el.setAttribute('aria-keyshortcuts', 'Alt+' + el.dataset.key.toUpperCase()); };
+  const shortcut = (target, key) => { if (key) target.setAttribute('aria-keyshortcuts', 'Alt+' + key.toUpperCase()); };
   function inputOf(el, make) {
     let i = INPUTS.get(el);
     if (!i) {
@@ -670,13 +670,12 @@
       const i = inputOf(el, el.dataset.tui === 'radio' ? 'radio' : 'checkbox');
       i.classList.add('cf-sr');
       if (!i.id && el.tagName !== 'LABEL') { i.setAttribute('aria-label', labelOf(el)); el.addEventListener('click', clickThrough); }
-      shortcut(i);
-      if (el.dataset.key) i.dataset.cfKey = el.dataset.key;
+      shortcut(i, el.dataset.hotkey);
       const f = document.createDocumentFragment();
       f.appendChild(i);
       f.appendChild(hidden(this.mark(el), 'cf-mark'));
       f.appendChild(document.createTextNode(' '));
-      keyed(f, labelOf(el), el.dataset.key);
+      keyed(f, labelOf(el), el.dataset.hotkey);
       return { f, sig: this.mark(el) };
     },
   };
@@ -698,10 +697,10 @@
           if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
           if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
         }
-        shortcut(el);
+        shortcut(el, el.dataset.hotkey);
         const f = document.createDocumentFragment();
         f.appendChild(hidden('[ ', 'cf-br'));
-        keyed(f, labelOf(el), el.dataset.key);
+        keyed(f, labelOf(el), el.dataset.hotkey);
         f.appendChild(hidden(' ]', 'cf-br'));
         return { f, sig: labelOf(el) };
       },
@@ -720,7 +719,7 @@
         i.classList.add('cf-field');
         i.style.width = this.cols(el) + 'ch';
         if (el.dataset.label && !i.hasAttribute('aria-label')) i.setAttribute('aria-label', el.dataset.label);
-        if (el.dataset.key) { i.dataset.cfKey = el.dataset.key; shortcut(i); }
+        shortcut(i, el.dataset.hotkey);
         const f = document.createDocumentFragment();
         f.appendChild(hidden('[', 'cf-br'));
         f.appendChild(i);
@@ -941,7 +940,7 @@
     'data-foot-align', 'data-cols', 'data-rows', 'data-pad', 'data-cf-theme', 'data-align',
     'data-header', 'data-value', 'data-max', 'data-fine', 'data-percent', 'data-full',
     'data-empty', 'data-size', 'data-values', 'data-min', 'data-label', 'data-frames', 'data-rate',
-    'data-key', 'data-default', 'data-cancel', 'disabled',
+    'data-hotkey', 'data-keys', 'data-default', 'data-cancel', 'disabled',
     'data-x', 'data-y', 'data-close', 'data-modal', 'data-shadow'];
   const attrs = (el) => WATCH.map((a) => el.getAttribute(a)).join('|');
 
@@ -1025,13 +1024,13 @@
 
   // ── Phase 3: keyboard ─────────────────────────────────────────────────
   // Alt+letter (by physical key, so it works with macOS Option too) presses
-  // the control with that data-key, in the focused block first. Inside a
+  // the control with that data-hotkey, in the focused block first. Inside a
   // block, the bare letter does the same unless you are typing. Arrows move
   // between buttons, Enter in a field presses data-default, Esc data-cancel.
   const CONTROLS = '[data-tui="button"], [data-tui="check"], [data-tui="radio"], [data-tui="input"]';
   const usable = (c) => !c.matches('[disabled], [aria-disabled="true"]') && !(INPUTS.get(c) && INPUTS.get(c).disabled) && c.getClientRects().length > 0;
   function findKey(scope, k) {
-    return [...scope.querySelectorAll(CONTROLS)].find((c) => c.dataset.key && c.dataset.key.toLowerCase() === k && usable(c)) || null;
+    return [...scope.querySelectorAll(CONTROLS)].find((c) => c.dataset.hotkey && c.dataset.hotkey.toLowerCase() === k && usable(c)) || null;
   }
   function press(c) {
     const i = INPUTS.get(c);
@@ -1062,6 +1061,9 @@
       return;
     }
     if (!block || e.ctrlKey || e.metaKey || e.altKey) return;
+    // data-keys="alt" on a block (or an ancestor): the page owns the keyboard,
+    // so only Alt+letter works there; no bare letters, arrows, Enter or Esc
+    if (t.closest('[data-keys="alt"]')) return;
     const typing = t.matches('textarea, [contenteditable], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"])');
     const btn = t.closest('[data-tui="button"]');
     if (!typing && e.key.length === 1 && e.key !== ' ') {
