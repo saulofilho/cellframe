@@ -1,0 +1,28 @@
+/* Cellframe — themes. Set data-cf-theme on any ancestor (or on the box).
+   Prototype values; Phase 5 tunes them against each project. */
+
+/* PRESS F1 — 1999 BIOS setup blue */
+[data-cf-theme="press-f1"] {
+  --cf-bg: #0000a8; --cf-fg: #c0c0c0; --cf-edge: #c0c0c0;
+  --cf-title: #ffffff; --cf-accent: #ffff55; --cf-hi: #ffffff;
+}
+
+/* Back to 1985 — Windows 1.0: white ground, black ink, inverted titles */
+[data-cf-theme="back-to-1985"] {
+  --cf-bg: #ffffff; --cf-fg: #000000; --cf-edge: #000000;
+  --cf-title: #ffffff; --cf-title-bg: #000000; --cf-hi: #000000;
+  --cf-accent: #000000; --cf-accent-weight: 700; --cf-accent-deco: underline;
+}
+
+/* BURN-IN — green phosphor, glow and a red/cyan chroma fringe */
+[data-cf-theme="burn-in"] {
+  --cf-bg: #010803; --cf-fg: #3dff6e; --cf-edge: #2fd95c;
+  --cf-title: #d8ffdc; --cf-accent: #fff35c; --cf-hi: #d8ffdc;
+  --cf-glow: 0 0 4px rgb(61 255 110 / .6), 1px 0 rgb(255 40 90 / .38), -1px 0 rgb(0 230 255 / .38);
+}
+
+/* COLD CASE — noir: black, white, grey, one red */
+[data-cf-theme="cold-case"] {
+  --cf-bg: #0d0d0d; --cf-fg: #d6d6d6; --cf-edge: #8c8c8c;
+  --cf-title: #ffffff; --cf-accent: #e3342f; --cf-hi: #ffffff;
+}

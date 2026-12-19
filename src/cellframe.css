@@ -1,0 +1,27 @@
+/* Cellframe — base styles. Colours come from a theme (themes.css) through
+   custom properties; with no theme a box takes the page's own colours. */
+.tui {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--cf-pad-y, 0) var(--cf-pad-x, 0);
+  overflow: hidden;
+  white-space: pre;
+  font-family: var(--cf-font, ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace);
+  font-size: var(--cf-size, 14px);
+  line-height: var(--cf-lh, 1.2);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  tab-size: 4;
+  background: var(--cf-bg);
+  color: var(--cf-fg);
+  text-shadow: var(--cf-glow);
+}
+.tui[data-cols="fill"] { width: auto; }
+.tui .cf-edge  { color: var(--cf-edge); }
+.tui .cf-title { color: var(--cf-title); background: var(--cf-title-bg); font-weight: var(--cf-title-weight); }
+.tui .cf-foot  { color: var(--cf-foot, var(--cf-title)); background: var(--cf-title-bg); }
+.tui .cf-a     { color: var(--cf-accent); font-weight: var(--cf-accent-weight); text-decoration: var(--cf-accent-deco); }
+.tui .cf-h     { color: var(--cf-hi); }

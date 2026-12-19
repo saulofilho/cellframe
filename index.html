@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cellframe — a TUI kit for the web</title>
+<link rel="stylesheet" href="src/cellframe.css">
+<link rel="stylesheet" href="src/themes.css">
+<link rel="stylesheet" href="demo.css">
+<script defer src="src/cellframe.js"></script>
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header>
+  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–1 prototype" data-foot-align="right">
+A framework-free TUI kit for the web.
+Boxes, tables, bars, sparklines, spinners,
+buttons and windows, drawn in whole cells.
+</pre>
+  <p>Same markup in every project; the theme gives the look. This page is the working prototype of
+  <b>Phase 0</b> (cell model) and <b>Phase 1</b> (box). See <a href="PLAN.md">PLAN.md</a>.</p>
+</header>
+
+<main>
+<section>
+  <h2>Four weights × four themes</h2>
+  <p>Every box below is inserted by script after load, so the MutationObserver draws it.</p>
+  <div id="matrix"></div>
+</section>
+
+<section>
+  <h2>Notched titles and feet</h2>
+  <div class="row" data-cf-theme="cold-case">
+    <pre class="tui" data-tui="box" data-title="LEFT" data-foot="foot">title on the left
+(the default)</pre>
+    <pre class="tui" data-tui="box" data-weight="heavy" data-title="CENTRE" data-title-align="center" data-foot="foot" data-foot-align="center">title and foot
+both centred</pre>
+    <pre class="tui" data-tui="box" data-weight="round" data-title="RIGHT" data-title-align="right" data-foot="foot" data-foot-align="right">title and foot
+on the right</pre>
+    <pre class="tui" data-tui="box" data-weight="double" data-cols="18" data-title="A VERY LONG TITLE THAT DOES NOT FIT">data-cols="18"
+cuts the label…</pre>
+  </div>
+</section>
+
+<section>
+  <h2>Rules: <code>---</code> and <code>===</code></h2>
+  <div class="row" data-cf-theme="press-f1" id="rules"></div>
+</section>
+
+<section>
+  <h2>Fill the container</h2>
+  <p><code>data-cols="fill"</code> takes as many whole cells as fit. Drag the corner of the frame.</p>
+  <div class="resizer" data-cf-theme="burn-in">
+    <pre class="tui" data-tui="box" data-weight="heavy" data-cols="fill" data-title="ORBITAL SYSTEMS · NODE 07" data-title-align="center" data-foot="width in whole cells" data-foot-align="center">
+SIGNAL  ▁▂▃▅▇█▇▅▃▂▁▂▃▅▇█▇▅
+YIELD   <span class="cf-a">██████████████</span>░░ 88%
+===
+<span class="cf-h">&gt;</span> COMPLIANCE IS WELLNESS_
+</pre>
+  </div>
+</section>
+
+<section>
+  <h2>Live changes</h2>
+  <div class="row" data-cf-theme="back-to-1985" id="live-row">
+    <pre class="tui" id="live" data-tui="box" data-title="MS-DOS Executive" data-title-align="center" data-rows="4">Change me with the
+buttons on the right.</pre>
+  </div>
+  <p class="controls">
+    <button id="b-weight">cycle weight</button>
+    <button id="b-align">cycle title align</button>
+    <label>title <input id="i-title" value="MS-DOS Executive" size="20"></label>
+    <button id="b-text">new text</button>
+    <button id="b-add">add a box</button>
+    <button id="b-theme">cycle theme</button>
+  </p>
+</section>
+
+<section>
+  <h2>Cell model</h2>
+  <p>One cell measured per font; box glyphs checked to be one cell wide.</p>
+  <pre id="cells" class="report"></pre>
+</section>
+</main>
+</body>
+</html>

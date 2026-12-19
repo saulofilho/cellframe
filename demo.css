@@ -1,0 +1,18 @@
+:root { color-scheme: dark; }
+body { margin: 0; padding: 32px clamp(16px, 4vw, 48px) 64px; background: #161616; color: #cfcfcf;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+header p { max-width: 46ch; margin: 0; }
+header .tui { --cf-title: #fff; --cf-edge: #777; --cf-accent: #fc5; }
+a { color: #fc5; }
+h2 { font: 600 13px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #fff; margin: 40px 0 6px; }
+section > p { margin: 0 0 14px; color: #9a9a9a; }
+code { font: 13px ui-monospace, Menlo, monospace; color: #fc5; }
+.row { display: flex; flex-wrap: wrap; gap: 0; align-items: flex-start; background: var(--cf-bg); padding: 1.2em; margin-bottom: 8px; }
+.row .tui { margin: 0 2ch 1.2em 0; }
+.theme-name { width: 100%; margin: 0 0 .6em; font: 12px ui-monospace, Menlo, monospace; color: var(--cf-edge); opacity: .8; }
+.resizer { resize: horizontal; overflow: hidden; width: 520px; min-width: 120px; max-width: 100%; background: var(--cf-bg); padding: 1em; border-right: 3px dashed #444; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, input { font: 13px ui-monospace, Menlo, monospace; background: #222; color: #ddd; border: 1px solid #555; padding: 4px 10px; }
+button:hover { border-color: #fc5; }
+.report { font: 13px/1.5 ui-monospace, Menlo, monospace; color: #bbb; background: #0d0d0d; padding: 12px 16px; margin: 0; overflow-x: auto; }
