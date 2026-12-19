@@ -45,7 +45,7 @@ attributes are added or changed.
 | 5 | themes from each project's palette, `alert` / `pop` tones, contrast tests | ✅ |
 | 6 | docs page with copyable markup, ready for GitHub Pages; adopted in press-f1 | ✅ |
 
-The whole plan is in [PLAN.md](PLAN.md). Next: adopt it in burn-in and
+The whole plan is in [PLAN.md](PLAN.md). Next: adopt it in
 cold-case-fm1.
 
 ## Use it in a project
@@ -70,6 +70,10 @@ page's own BIOS screen owns the keyboard.
 Second: **back-to-1985**, a page that is one canvas. Cellframe draws the
 notice window that explodes open over the desktop on small or touch screens,
 with Start and Tour buttons.
+
+Third: **burn-in**, whose status line under the preview is a heavy "TUBE
+STATUS" box in the BURN-IN theme; it turns to the `alert` tone (red
+phosphor) when no ink is found.
 
 ## Box attributes
 

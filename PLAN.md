@@ -179,7 +179,9 @@ Done in v0.6:
   and off (grey), like Setup's value and dim attributes.
 - back-to-1985: the notice window for small and touch screens (the page is
   one canvas, so an overlay is the one place for it).
-- Still to do: adopt in burn-in and cold-case-fm1; turn Pages
+- burn-in: the tube status readout under the preview (the control panel is
+  sliders and swatches, which are not text-mode parts).
+- Still to do: adopt in cold-case-fm1; turn Pages
   on in the repo settings (a step for the owner).
 
 ## Known risks
