@@ -98,6 +98,7 @@
   if (!log) return;
   const lines = [];
   const say = (msg) => { lines.unshift(msg); log.textContent = lines.slice(0, 6).join('\n'); };
+  window.demoSay = say;
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-tui="button"]');
     if (b) say(`pressed [ ${b.textContent.replace(/^\[ | \]$/g, '')} ]  in "${b.closest('[data-title]')?.dataset.title}"`);
@@ -112,4 +113,13 @@
     save.dataset.weight = save.dataset.weight === 'double' ? 'light' : 'double';
     say(`redrew Save As (${save.dataset.weight})`);
   };
+})();
+
+// windows: log opening and closing too
+(function () {
+  const log = document.getElementById('log');
+  if (!log) return;
+  const add = (msg) => window.demoSay && window.demoSay(msg);
+  document.addEventListener('cf-open', (e) => add(`opened window "${e.target.dataset.title}"`));
+  document.addEventListener('cf-close', (e) => add(`closed window "${e.target.dataset.title}"`));
 })();

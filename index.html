@@ -12,14 +12,14 @@
 </head>
 <body>
 <header>
-  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–3 prototype" data-foot-align="right">
+  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–4 prototype" data-foot-align="right">
 A framework-free TUI kit for the web.
 Boxes, tables, bars, sparklines, spinners,
 buttons and windows, drawn in whole cells.
 </pre>
   <p>Same markup in every project; the theme gives the look. This page is the working prototype of
-  <b>Phase 0</b> (cell model), <b>Phase 1</b> (box) and <b>Phase 2</b> (table, bar, spark, spin) and
-  <b>Phase 3</b> (controls).
+  <b>Phase 0</b> (cell model), <b>Phase 1</b> (box) and <b>Phase 2</b> (table, bar, spark, spin),
+  <b>Phase 3</b> (controls) and <b>Phase 4</b> (windows).
   See <a href="PLAN.md">PLAN.md</a>.</p>
 </header>
 
@@ -157,6 +157,42 @@ WHO     : <span class="cf-a">THE SAXOPHONIST</span>
   <p class="controls"><button id="b-redraw">redraw the Save As box</button>
     <span>Redrawing keeps focus, caret and listeners: the controls are the real elements.</span></p>
   <pre id="log" class="report" aria-live="polite">events appear here</pre>
+</section>
+
+<section>
+  <h2>Windows</h2>
+  <p>A window is a box with a centred title, an optional close glyph <code>[■]</code> and a shadow of dimmed cells.
+  It sits on its desk's cell grid (<code>data-x</code>, <code>data-y</code>, or <code>center</code>) and opens and
+  closes by exploding in whole-cell steps with no easing. Under reduced motion it just appears.
+  Esc closes; a modal window keeps Tab inside it; clicking a window brings it to the front.</p>
+  <div class="desk cf-desk" data-cf-theme="press-f1">
+    <pre class="tui" data-tui="box" data-cols="fill" data-weight="double" data-title="ALLIED MEGABITS CMOS SETUP UTILITY" data-title-align="center">::center <button data-tui="button" data-key="a" data-tui-open="w-bios">About</button>  <button data-tui="button" data-key="s" data-tui-open="w-cmos">Save &amp; Exit</button></pre>
+    <pre class="tui" id="w-bios" data-tui="window" data-title="ABOUT" data-close data-shadow data-x="3" data-y="4" hidden>
+ALLIED MEGABITS BIOS v4.51PG
+Copyright (C) 1984-99, Allied Megabits
+---
+CPU    : <span class="cf-a">AM-486DX/66</span>
+MEMORY : <span data-tui="bar" data-value="1" data-cols="12"></span> 16384K
+::right <button data-tui="button" data-key="o" data-default data-tui-close>OK</button></pre>
+    <pre class="tui cmos" id="w-cmos" data-tui="window" data-title="SAVE" data-modal data-shadow data-x="center" data-y="center" hidden>
+SAVE to CMOS and EXIT (Y/N)?
+
+::center <button data-tui="button" data-key="y" data-default data-tui-close>Yes</button>  <button data-tui="button" data-key="n" data-cancel data-tui-close>No</button></pre>
+  </div>
+
+  <div class="desk cf-desk" data-cf-theme="back-to-1985">
+    <pre class="tui" data-tui="box" data-cols="fill" data-title="MS-DOS Executive" data-title-align="center">::right <button data-tui="button" data-key="b" data-tui-open="w-about85">About</button> <button data-tui="button" data-key="n" data-tui-open="w-note85">Notepad</button></pre>
+    <pre class="tui" id="w-about85" data-tui="window" data-weight="light" data-title="About" data-close data-x="4" data-y="4" hidden>
+MS-DOS Executive
+Version 1.01
+
+::center <button data-tui="button" data-key="o" data-default data-tui-close>OK</button></pre>
+    <pre class="tui" id="w-note85" data-tui="window" data-weight="light" data-title="NOTEPAD - TODO.TXT" data-close data-x="14" data-y="7" hidden>
+- buy a 1.2M floppy
+- back up C:\WINDOWS
+- <label data-tui="check" data-key="r"><input type="checkbox"> return the mouse</label>
+Title: <span data-tui="input" data-cols="18" data-key="t" data-label="Title"><input value="TODO.TXT"></span></pre>
+  </div>
 </section>
 
 <section>

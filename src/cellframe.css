@@ -74,3 +74,25 @@ button.cf-w, [data-tui="button"].cf-w {
 .cf-field:focus { background-color: var(--cf-field-focus, transparent); }
 .cf-field::placeholder { color: var(--cf-edge); opacity: .7; }
 cf-slot { display: none; }
+
+/* Phase 4 — windows */
+.tui[data-tui="window"][hidden] { display: none; }
+.tui[data-tui="window"]:focus { outline: none; }
+/* shadow: dimmed cells offset exactly two cells right and one row down */
+.tui[data-tui="window"][data-shadow] {
+  box-shadow: calc(2 * var(--cf-cw, 1ch)) var(--cf-ch, 1lh) 0 0 var(--cf-shadow, rgb(0 0 0 / .55));
+}
+/* while it explodes, the window keeps its size but only the frame shows */
+.tui.cf-bursting { visibility: hidden; box-shadow: none !important; }
+.cf-burst {
+  visibility: visible; position: absolute; margin: 0; padding: 0; pointer-events: none;
+  white-space: pre; font: inherit; line-height: inherit; letter-spacing: 0;
+  background: var(--cf-bg); color: var(--cf-edge); text-shadow: var(--cf-glow);
+}
+.cf-close {
+  all: unset; cursor: pointer; white-space: pre; font: inherit; line-height: inherit;
+  color: var(--cf-close, var(--cf-accent));
+}
+.cf-close:focus-visible { background: var(--cf-focus-bg, var(--cf-fg)); color: var(--cf-focus-fg, var(--cf-bg)); }
+/* a desk: a positioned area whose windows sit on its cell grid */
+.cf-desk { position: relative; overflow: hidden; }

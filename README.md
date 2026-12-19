@@ -41,8 +41,8 @@ attributes are added or changed.
 | 1 | `box`: light ┌─┐ heavy ┏━┓ double ╔═╗ round ╭─╮, notched title and foot, rules, fill | prototype ✅ |
 | 2 | `table`, `bar` (+ busy bar), `spark`, `spin`, and parts inside boxes | prototype ✅ |
 | 3 | controls: `[ OK ]` buttons with key letter, checkboxes, radios, inputs, keyboard | prototype ✅ |
-| 4 | windows and the exploding open/close, whole-cell steps, still under reduced motion | next |
-| 5 | themes: PRESS F1, Back to 1985, BURN-IN, COLD CASE (prototype values in) | — |
+| 4 | windows: close glyph, shadow, cell-grid placement, stacking, modal, exploding open/close | prototype ✅ |
+| 5 | themes: PRESS F1, Back to 1985, BURN-IN, COLD CASE (prototype values in) | next |
 | 6 | docs on GitHub Pages, adoption in press-f1 first | — |
 
 The whole plan is in [PLAN.md](PLAN.md).
@@ -162,6 +162,53 @@ File name: <span data-tui="input" data-cols="16" data-key="n" data-label="File n
 Theme variables for controls: `--cf-key`, `--cf-key-weight`, `--cf-key-deco`,
 `--cf-mark`, `--cf-default`, `--cf-focus-bg`, `--cf-focus-fg`, `--cf-dim`,
 `--cf-field-focus`.
+
+## Windows
+
+```html
+<div class="cf-desk" data-cf-theme="press-f1" style="height: 20lh">
+  <button data-tui="button" data-key="s" data-tui-open="w-save">Save &amp; Exit</button>
+  <pre class="tui" id="w-save" data-tui="window" data-title="SAVE" data-modal data-shadow
+       data-x="center" data-y="center" hidden>
+SAVE to CMOS and EXIT (Y/N)?
+::center <button data-tui="button" data-key="y" data-default data-tui-close>Yes</button>  <button data-tui="button" data-key="n" data-cancel data-tui-close>No</button>
+</pre>
+</div>
+```
+
+```
+╔════════════ SAVE ════════════╗
+║ SAVE to CMOS and EXIT (Y/N)? ║
+║                              ║
+║       [ Yes ]  [ No ]        ║
+╚══════════════════════════════╝
+```
+
+A window is a box (double by default) with a centred title. It takes every
+box attribute, plus:
+
+| attribute | effect |
+|---|---|
+| `data-close` | a real close button `[■]` cut into the top edge at the left |
+| `data-shadow` | dimmed cells offset exactly two cells right and one row down (`--cf-shadow`) |
+| `data-x` / `data-y` | position on the container's cell grid, in cells, or `center`; the container must be positioned (`.cf-desk` is) |
+| `data-modal` | `aria-modal`, and Tab stays inside the window |
+| `data-steps` / `data-step` | burst frames (default 6) and ms per frame (default 32) |
+| `data-esc="false"` | Esc does not close it |
+| `hidden` | starts closed |
+
+- `Cellframe.open(win)` and `Cellframe.close(win)` return promises. Or use
+  markup: `data-tui-open="id"` on anything opens that window,
+  `data-tui-close` inside a window (or `data-tui-close="id"`) closes it.
+- **Exploding window:** opening draws an empty frame that grows from the
+  centre to full size in whole cells, a fixed number of frames at a fixed step
+  time, with no easing. Closing runs it backwards. Under
+  `prefers-reduced-motion: reduce` the window just appears and disappears.
+- On open, focus goes to the `data-default` button (or the first control);
+  on close it returns to whatever opened the window. Esc presses the
+  `data-cancel` button, or closes the window. A window comes to the front
+  when you click or focus it. Windows get `role="dialog"` and an
+  `aria-label` from their title. The `cf-open` and `cf-close` events bubble.
 
 ## Run
 

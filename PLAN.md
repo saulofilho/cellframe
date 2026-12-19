@@ -117,7 +117,7 @@ JavaScript: `Cellframe.render(el)`, `Cellframe.set(el, content)`,
   would carry the real controls off with it), and focus has to be noted
   *before* drawing. Both are covered now.
 
-### Phase 4 — windows and the exploding window
+### Phase 4 — windows and the exploding window ✅ (prototype)
 - `window`: a box with a title bar row, optional close glyph `[■]`, optional
   shadow drawn as ▒ or a dimmed cell offset by one cell right and one down.
 - Positioned on the page's cell grid (`data-x`, `data-y` in cells).
@@ -126,6 +126,11 @@ JavaScript: `Cellframe.render(el)`, `Cellframe.set(el, content)`,
   Closing runs it backwards. `prefers-reduced-motion: reduce` → appears and
   disappears in one frame.
 - Stack order, focus trapping for modal windows, Esc to close.
+- Built that way. The shadow is a CSS shadow offset by exactly 2 cells and
+  1 row, not ▒ glyphs: a background behind inline text leaves thin gaps
+  between rows. Each burst frame is a small `<pre>` of whole cells placed
+  inside the window while the real drawing waits hidden, so the controls
+  inside are never disturbed.
 
 ### Phase 5 — themes
 Variables only (`--cf-bg --cf-fg --cf-edge --cf-title --cf-title-bg

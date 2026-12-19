@@ -1,7 +1,7 @@
 /*
  * Cellframe — a framework-free TUI kit for the web.
  * Phase 0 (cell model), Phase 1 (box), Phase 2 (table, bar, spark, spin),
- * Phase 3 (controls: button, check, radio, input).
+ * Phase 3 (controls: button, check, radio, input), Phase 4 (window, burst).
  *
  *   <pre class="tui" data-tui="box" data-weight="double" data-title="STATUS">…</pre>
  *   <pre class="tui" data-tui="table" data-align="l r">NAME | SIZE …</pre>
@@ -11,6 +11,7 @@
  *   <button data-tui="button" data-key="O">OK</button>
  *   <label data-tui="check"><input type="checkbox"> Sound</label>
  *   <span data-tui="input" data-cols="12"><input></span>
+ *   <pre class="tui" data-tui="window" data-title="ABOUT" data-close hidden>…</pre>
  *
  * Everything is counted in whole monospace cells. The words stay as text in
  * the DOM; drawn edges and fills are aria-hidden.
@@ -130,7 +131,8 @@
     const pad = Number.isFinite(o.pad) ? Math.max(0, o.pad) : 1;
     const content = lines.reduce((m, l) => (ruleOf(l) ? m : Math.max(m, runsWidth(l))), 0);
     const label = (s) => (s ? width(s) + 4 : 0);
-    let inner = Math.max(content + pad * 2, label(o.title), label(o.foot));
+    const reserve = (o.reserve | 0) * 2;
+    let inner = Math.max(content + pad * 2, label(o.title) + reserve, label(o.foot), reserve ? reserve + 1 : 0);
     if (o.cols > 0) inner = Math.max(o.cols - 2, 0);
 
     const body = lines.slice();
@@ -233,6 +235,43 @@
     });
     rows.push(notch(line(g.bl, g.h, g.b, g.br), o.foot, o.footAlign, 'foot'));
     return { rows, data, widths, header };
+  }
+
+  // ── Phase 4: window ───────────────────────────────────────────────────
+  // A box whose title is centred; with o.close a close glyph [■] is cut into
+  // the top edge at the left: ╔═[■]════ TITLE ════╗. Windows default to double.
+  function layoutWindow(lines, o = {}) {
+    const weight = o.weight || 'double';
+    const g = WEIGHTS[weight] || WEIGHTS.double;
+    const rows = layoutBox(lines, { ...o, weight, titleAlign: o.titleAlign || 'center', reserve: o.close ? 4 : 0 });
+    if (!o.close) return rows;
+    const top = rows[0];
+    const c = cps(top[0].t);
+    // room for corner, one line, [■], and one more line before the title
+    if (c.length < 6 || c.slice(1, 5).some((ch) => ch !== g.h)) return rows;
+    rows[0] = [
+      { k: 'edge', t: c[0] + c[1] + '[' },
+      { k: 'close', t: '■' },
+      { k: 'edge', t: ']' + c.slice(5).join('') },
+      ...top.slice(1),
+    ];
+    return rows;
+  }
+
+  // One frame of the exploding window: an empty box of whole cells, centred
+  // in the window's W × H cells. Step k of n grows linearly (no easing);
+  // k = n is the full window.
+  function burstFrame(W, H, k, n, weight) {
+    const g = WEIGHTS[weight] || WEIGHTS.double;
+    const t = Math.min(Math.max(k / n, 0), 1);
+    const w = Math.max(2, Math.min(W, 2 + Math.round((W - 2) * t)));
+    const h = Math.max(2, Math.min(H, 2 + Math.round((H - 2) * t)));
+    const x = Math.floor((W - w) / 2);
+    const y = Math.floor((H - h) / 2);
+    const rows = [g.tl + rep(g.h, w - 2) + g.tr];
+    for (let i = 0; i < h - 2; i++) rows.push(g.v + rep(' ', w - 2) + g.v);
+    rows.push(g.bl + rep(g.h, w - 2) + g.br);
+    return { x, y, w, h, rows };
   }
 
   // ── Phase 2: bar ──────────────────────────────────────────────────────
@@ -350,7 +389,7 @@
   const CELLS = new Map();
   // glyphs that are laid out as text and must be one cell (spinner glyphs
   // are not here: they sit in a 1ch box, so any font will do for them)
-  const PROBE = ['─', '│', '█', '═', '▏', '▁', '░', '•'];
+  const PROBE = ['─', '│', '█', '═', '▏', '▁', '░', '•', '■'];
   function measure(el) {
     const cs = getComputedStyle(el);
     const font = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join(' ');
@@ -706,7 +745,150 @@
     return { out: w.draw(el, frame), sig: frame };
   }
 
-  const BLOCKS = { box: drawBox, table: drawTable };
+  // ── Phase 4: window (DOM) ─────────────────────────────────────────────
+  const DIMS = new WeakMap();    // window → {cols, rows} of the last drawing
+  const CLOSERS = new WeakMap(); // window → its close <button>
+  const ANIM = new WeakMap();    // window → running burst (promise)
+  const RETURN = new WeakMap();  // window → element focused before it opened
+  let topZ = 10;
+
+  function closer(win) {
+    let b = CLOSERS.get(win);
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cf-close';
+      b.setAttribute('aria-label', 'Close ' + (win.dataset.title || 'window'));
+      b.textContent = '■';
+      b.addEventListener('click', () => close(win));
+      CLOSERS.set(win, b);
+    }
+    return b;
+  }
+
+  function drawWindow(el) {
+    const d = el.dataset;
+    const cols = blockCols(el, measureInto(el));
+    const rows = layoutWindow(sourceLines(SOURCE.get(el)), {
+      weight: d.weight, title: d.title, titleAlign: d.titleAlign, foot: d.foot, footAlign: d.footAlign,
+      cols, rows: int(d.rows), pad: int(d.pad), close: flag(el, 'data-close'),
+    });
+    for (const row of rows) {
+      const i = row.findIndex((s) => s.k === 'close');
+      if (i >= 0) row[i] = { k: 'text', t: '■', w: closer(el), live: true, widget: true };
+    }
+    DIMS.set(el, { cols: width(rows[0].map((s) => s.t).join('')), rows: rows.length });
+    el.setAttribute('role', 'dialog');
+    if (d.title) el.setAttribute('aria-label', d.title);
+    if (flag(el, 'data-modal')) el.setAttribute('aria-modal', 'true'); else el.removeAttribute('aria-modal');
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    return { out: draw(rows), sig: cols };
+  }
+
+  // Place a window on its container's cell grid: data-x / data-y in cells,
+  // or "center". The container must be positioned (position: relative).
+  function place(el) {
+    const d = el.dataset;
+    if (d.x == null && d.y == null) return;
+    const cell = measure(el);
+    const dim = DIMS.get(el);
+    const box = el.offsetParent || el.parentElement;
+    const pcols = box ? Math.floor(box.clientWidth / cell.w) : 80;
+    const prows = box ? Math.floor(box.clientHeight / cell.h) : 25;
+    const at = (v, free) => (v === 'center' ? Math.max(0, Math.floor(free / 2)) : Math.max(0, int(v) || 0));
+    el.style.position = 'absolute';
+    el.style.left = at(d.x, pcols - dim.cols) * cell.w + 'px';
+    el.style.top = at(d.y, prows - dim.rows) * cell.h + 'px';
+  }
+
+  function front(win) {
+    if (win.style.position !== 'absolute') return;
+    if (+win.style.zIndex === topZ) return;
+    win.style.zIndex = String(++topZ);
+  }
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // Draw the burst frames inside the window, which stays its full size but
+  // hidden; each frame is a small <pre> of whole cells. Fixed step time,
+  // linear growth, no easing. Reduced motion: no frames at all.
+  async function burst(win, opening) {
+    const dim = DIMS.get(win);
+    if (still() || !dim) return;
+    const n = Math.max(1, int(win.dataset.steps) || 6);
+    const ms = Math.max(0, int(win.dataset.step) || 32);
+    const cell = measure(win);
+    const cs = getComputedStyle(win);
+    const pre = document.createElement('pre');
+    pre.className = 'cf-burst';
+    pre.setAttribute('aria-hidden', 'true');
+    win.classList.add('cf-bursting');
+    win.appendChild(pre);
+    const ks = [];
+    for (let k = 1; k < n; k++) ks.push(k);
+    if (!opening) ks.reverse();
+    try {
+      for (const k of ks) {
+        const f = burstFrame(dim.cols, dim.rows, k, n, win.dataset.weight || 'double');
+        pre.textContent = f.rows.join('\n');
+        pre.style.left = parseFloat(cs.paddingLeft) + f.x * cell.w + 'px';
+        pre.style.top = parseFloat(cs.paddingTop) + f.y * cell.h + 'px';
+        await wait(ms);
+      }
+    } finally {
+      pre.remove();
+      win.classList.remove('cf-bursting');
+    }
+  }
+
+  function focusables(win) {
+    return [...win.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]
+      .filter((n) => !n.disabled && !n.closest('[hidden]') && n.getClientRects().length > 0 && !n.classList.contains('cf-burst'));
+  }
+
+  async function open(win, from) {
+    if (!win || ANIM.has(win)) return;
+    const run = (async () => {
+      RETURN.set(win, from || document.activeElement);
+      win.hidden = false;
+      render(win, true);
+      front(win);
+      await burst(win, true);
+    })();
+    ANIM.set(win, run);
+    try { await run; } finally { ANIM.delete(win); }
+    render(win, true);
+    const first = win.querySelector('[data-tui="button"][data-default]') || focusables(win).find((n) => !n.classList.contains('cf-close')) || win;
+    first.focus({ preventScroll: true });
+    win.dispatchEvent(new CustomEvent('cf-open', { bubbles: true }));
+  }
+
+  async function close(win) {
+    if (!win || win.hidden || ANIM.has(win)) return;
+    const run = burst(win, false);
+    ANIM.set(win, run);
+    try { await run; } finally { ANIM.delete(win); }
+    win.hidden = true;
+    const back = RETURN.get(win);
+    if (back && back.isConnected && typeof back.focus === 'function') back.focus({ preventScroll: true });
+    win.dispatchEvent(new CustomEvent('cf-close', { bubbles: true }));
+  }
+
+  function onClick(e) {
+    const t = e.target.closest && e.target.closest('[data-tui-open], [data-tui-close]');
+    if (!t) return;
+    if (t.hasAttribute('data-tui-open')) { e.preventDefault(); open(document.getElementById(t.getAttribute('data-tui-open')), t); return; }
+    const id = t.getAttribute('data-tui-close');
+    const win = id ? document.getElementById(id) : t.closest('[data-tui="window"]');
+    e.preventDefault();
+    close(win);
+  }
+  function onFront(e) {
+    const win = e.target.closest && e.target.closest('[data-tui="window"]');
+    if (win) front(win);
+  }
+
+  const BLOCKS = { box: drawBox, table: drawTable, window: drawWindow };
 
   // Swap each live control in a block's source for a placeholder that points
   // at the real element; the block draws the element itself in its place.
@@ -732,6 +914,7 @@
       if (block && ro) ro.observe(el);
     }
     if (block && !el.isConnected) return; // blocks need layout to measure
+    if (ANIM.has(el) && !force) return;   // a window mid-burst redraws at the end
     // decide before drawing: drawing moves live controls, so never draw
     // a picture that will be thrown away
     const sig = block ? blockCols(el, measure(el)) + '|' + measure(el).w : widgetSig(el);
@@ -751,13 +934,15 @@
       if (sel) try { keep.setSelectionRange(sel[0], sel[1]); } catch (_) { /* ignore */ }
     }
     if (block) el.classList.add('tui');
+    if (block === drawWindow) place(el);
   }
 
   const WATCH = ['data-tui', 'data-weight', 'data-title', 'data-title-align', 'data-foot',
     'data-foot-align', 'data-cols', 'data-rows', 'data-pad', 'data-cf-theme', 'data-align',
     'data-header', 'data-value', 'data-max', 'data-fine', 'data-percent', 'data-full',
     'data-empty', 'data-size', 'data-values', 'data-min', 'data-label', 'data-frames', 'data-rate',
-    'data-key', 'data-default', 'data-cancel', 'disabled'];
+    'data-key', 'data-default', 'data-cancel', 'disabled',
+    'data-x', 'data-y', 'data-close', 'data-modal', 'data-shadow'];
   const attrs = (el) => WATCH.map((a) => el.getAttribute(a)).join('|');
 
   // replace an element's words, then redraw
@@ -809,6 +994,9 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
       document.addEventListener('change', onChange);
       document.addEventListener('keydown', onKey);
+      document.addEventListener('click', onClick);
+      document.addEventListener('pointerdown', onFront, true);
+      document.addEventListener('focusin', onFront);
       if (typeof matchMedia === 'function') {
         const q = matchMedia('(prefers-reduced-motion: reduce)');
         const again = () => { if (q.matches && clock) { clearInterval(clock); clock = 0; } refresh(); };
@@ -855,7 +1043,18 @@
   function onKey(e) {
     const t = e.target;
     if (!t || !t.closest) return;
-    const block = t.closest('[data-tui="box"], [data-tui="table"]');
+    const block = t.closest('[data-tui="box"], [data-tui="table"], [data-tui="window"]');
+    const win = t.closest('[data-tui="window"]');
+    if (win && e.key === 'Tab' && flag(win, 'data-modal')) {
+      const all = focusables(win);
+      if (all.length) {
+        const i = all.indexOf(t);
+        const next = e.shiftKey ? (i <= 0 ? all[all.length - 1] : all[i - 1]) : (i === all.length - 1 || i < 0 ? all[0] : all[i + 1]);
+        e.preventDefault();
+        next.focus();
+      }
+      return;
+    }
     if (e.altKey && !e.ctrlKey && !e.metaKey && /^(Key[A-Z]|Digit\d)$/.test(e.code)) {
       const k = e.code.slice(-1).toLowerCase();
       const c = (block && findKey(block, k)) || findKey(document, k);
@@ -886,7 +1085,8 @@
     }
     if (e.key === 'Escape') {
       const c = block.querySelector('[data-tui="button"][data-cancel]');
-      if (c && usable(c)) { e.preventDefault(); c.click(); }
+      if (c && usable(c)) { e.preventDefault(); c.click(); return; }
+      if (win && win.dataset.esc !== 'false') { e.preventDefault(); close(win); }
     }
   }
 
@@ -910,5 +1110,6 @@
     WEIGHTS, SPINNERS, layoutBox, layoutTable, layoutBar, busyBar, layoutSpark, spinFrame,
     parseValues, sourceLines, measure, render, set, refresh, boot, width, fit,
     buttonText, keyIndex, markText, fieldText, lineAlign,
+    layoutWindow, burstFrame, open, close,
   };
 });
