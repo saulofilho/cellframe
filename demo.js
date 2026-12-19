@@ -123,3 +123,36 @@
   document.addEventListener('cf-open', (e) => add(`opened window "${e.target.dataset.title}"`));
   document.addEventListener('cf-close', (e) => add(`closed window "${e.target.dataset.title}"`));
 })();
+
+// theme sheet: each theme plain, as alert and as pop, with the same parts
+(function () {
+  const sheet = document.getElementById('sheet');
+  if (!sheet) return;
+  const THEMES = [['press-f1', 'PRESS F1'], ['back-to-1985', 'Back to 1985'], ['burn-in', 'BURN-IN'], ['cold-case', 'COLD CASE']];
+  const TONES = [[null, 'base', 'double'], ['alert', 'alert', 'double'], ['pop', 'pop', 'light']];
+  let n = 0;
+  for (const [id, name] of THEMES) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.dataset.cfTheme = id;
+    row.innerHTML = `<p class="theme-name">data-cf-theme="${id}"  ·  ${name}</p>`;
+    for (const [tone, label, weight] of TONES) {
+      n += 1;
+      const pre = document.createElement('pre');
+      pre.className = 'tui';
+      pre.dataset.tui = 'box';
+      pre.dataset.weight = weight;
+      pre.dataset.title = label.toUpperCase();
+      pre.dataset.foot = tone ? `data-cf-tone="${tone}"` : 'no tone';
+      if (tone) pre.dataset.cfTone = tone;
+      pre.innerHTML = [
+        `Text with an <span class="cf-a">accent</span> and <span class="cf-h">highlight</span>`,
+        `LOAD <span data-tui="bar" data-value="0.6" data-cols="12" data-percent></span>`,
+        `<label data-tui="check" data-key="s"><input type="checkbox" name="s${n}" checked> Sound</label>`,
+        `::right <button data-tui="button" data-key="o" data-default>OK</button> <button data-tui="button" data-key="c">Cancel</button>`,
+      ].join('\n');
+      row.appendChild(pre);
+    }
+    sheet.appendChild(row);
+  }
+})();

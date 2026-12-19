@@ -12,18 +12,26 @@
 </head>
 <body>
 <header>
-  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–4 prototype" data-foot-align="right">
+  <pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME" data-foot="phase 0–5 prototype" data-foot-align="right">
 A framework-free TUI kit for the web.
 Boxes, tables, bars, sparklines, spinners,
 buttons and windows, drawn in whole cells.
 </pre>
   <p>Same markup in every project; the theme gives the look. This page is the working prototype of
   <b>Phase 0</b> (cell model), <b>Phase 1</b> (box) and <b>Phase 2</b> (table, bar, spark, spin),
-  <b>Phase 3</b> (controls) and <b>Phase 4</b> (windows).
+  <b>Phase 3</b> (controls), <b>Phase 4</b> (windows) and <b>Phase 5</b> (themes).
   See <a href="PLAN.md">PLAN.md</a>.</p>
 </header>
 
 <main>
+<section>
+  <h2>Theme sheet</h2>
+  <p>Each theme takes its colours from its project's own palette. Inside a theme, <code>data-cf-tone="alert"</code>
+  or <code>"pop"</code> gives a box the theme's warning or popup colours. Every pair passes WCAG contrast
+  (text 4.5:1, lines 3:1), checked by <code>test/themes.test.mjs</code>.</p>
+  <div id="sheet"></div>
+</section>
+
 <section>
   <h2>Four weights × four themes</h2>
   <p>Every box below is inserted by script after load, so the MutationObserver draws it.</p>
@@ -174,7 +182,7 @@ Copyright (C) 1984-99, Allied Megabits
 CPU    : <span class="cf-a">AM-486DX/66</span>
 MEMORY : <span data-tui="bar" data-value="1" data-cols="12"></span> 16384K
 ::right <button data-tui="button" data-key="o" data-default data-tui-close>OK</button></pre>
-    <pre class="tui cmos" id="w-cmos" data-tui="window" data-title="SAVE" data-modal data-shadow data-x="center" data-y="center" hidden>
+    <pre class="tui" id="w-cmos" data-tui="window" data-cf-tone="alert" data-title="SAVE" data-modal data-shadow data-x="center" data-y="center" hidden>
 SAVE to CMOS and EXIT (Y/N)?
 
 ::center <button data-tui="button" data-key="y" data-default data-tui-close>Yes</button>  <button data-tui="button" data-key="n" data-cancel data-tui-close>No</button></pre>

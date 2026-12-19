@@ -132,7 +132,7 @@ JavaScript: `Cellframe.render(el)`, `Cellframe.set(el, content)`,
   inside the window while the real drawing waits hidden, so the controls
   inside are never disturbed.
 
-### Phase 5 — themes
+### Phase 5 — themes ✅
 Variables only (`--cf-bg --cf-fg --cf-edge --cf-title --cf-title-bg
 --cf-accent --cf-hi --cf-glow --cf-font --cf-size --cf-lh`), set by
 `[data-cf-theme]`. Prototype versions of all four exist already; this phase
@@ -146,6 +146,17 @@ tunes them against each project and picks fonts.
 - **COLD CASE** — noir: black, white and grey, a single red accent.
 - Decide whether to ship an OFL monospace font with full box-drawing coverage
   so lines join with no gaps on every platform, or keep system fonts.
+- Done. Colours read from each project's code: press-f1 `src/screen.js` +
+  `src/setup.js` (EGA attributes), back-to-1985 `src/gfx.js` + `src/wm.js`
+  (1-bit, inverted active title, dithered grey), burn-in `js/presets.js`
+  "Phosphor" + `css/site.css` (fringe), cold-case-fm1 `docs/index.html`
+  (ink, paper, grey, blood). Added `alert` and `pop` tones per theme, and a
+  contrast test (WCAG 4.5:1 text, 3:1 lines), which moved two colours.
+- **Font decision: keep system fonts, ship none.** The system mono passes the
+  one-cell check for every glyph drawn as text; the project fonts cannot
+  stand in (PRECINCT has no box-drawing glyphs and 8-px cells; PRESS F1 and
+  Back to 1985 draw their fonts on canvas). Projects may set `--cf-font`,
+  and the Phase 0 check warns on any glyph that does not fit.
 
 ### Phase 6 — docs on GitHub Pages and first adoption
 - The demo page becomes the docs: every part, every attribute, the four

@@ -42,8 +42,8 @@ attributes are added or changed.
 | 2 | `table`, `bar` (+ busy bar), `spark`, `spin`, and parts inside boxes | prototype ✅ |
 | 3 | controls: `[ OK ]` buttons with key letter, checkboxes, radios, inputs, keyboard | prototype ✅ |
 | 4 | windows: close glyph, shadow, cell-grid placement, stacking, modal, exploding open/close | prototype ✅ |
-| 5 | themes: PRESS F1, Back to 1985, BURN-IN, COLD CASE (prototype values in) | next |
-| 6 | docs on GitHub Pages, adoption in press-f1 first | — |
+| 5 | themes from each project's palette, `alert` / `pop` tones, contrast tests | ✅ |
+| 6 | docs on GitHub Pages, adoption in press-f1 first | next |
 
 The whole plan is in [PLAN.md](PLAN.md).
 
@@ -209,6 +209,37 @@ box attribute, plus:
   `data-cancel` button, or closes the window. A window comes to the front
   when you click or focus it. Windows get `role="dialog"` and an
   `aria-label` from their title. The `cf-open` and `cf-close` events bubble.
+
+## Themes
+
+Set `data-cf-theme` on any ancestor. Each theme takes its colours from its
+project's own palette:
+
+| theme | from | look |
+|---|---|---|
+| `press-f1` | press-f1's EGA text-mode attributes | white on blue `#0000aa`, values yellow, selection and focus red, popups grey |
+| `back-to-1985` | back-to-1985's 1-bit drawing | black on white, inverted titles, underlined key letters, dithered desk |
+| `burn-in` | BURN-IN's Phosphor palette | green phosphor on black, red accent, glow and a red/cyan fringe |
+| `cold-case` | COLD CASE's site | paper on ink, grey lines, blood red as the one colour |
+
+Inside a theme, `data-cf-tone="alert"` (a warning: PRESS F1's red question
+box, BURN-IN in red phosphor, COLD CASE on blood) or `data-cf-tone="pop"`
+(a popup: PRESS F1's grey, COLD CASE on paper) recolours one box or window.
+
+`test/themes.test.mjs` checks that every theme and tone defines the core
+colours and passes WCAG contrast: text 4.5:1, lines and fills 3:1. Two
+colours moved for this: COLD CASE's red text is `#ea2e36` (the site's
+`#d3121c` is 3.6:1 on black), and key letters in PRESS F1's grey popup are
+EGA blue (red on grey is 3.3:1).
+
+**Fonts.** Cellframe uses the system monospace font (`ui-monospace`, SF Mono,
+Menlo, Consolas, DejaVu Sans Mono…), where every glyph it draws as text is
+one cell wide. A project can set `--cf-font`; if that font lacks a glyph and
+the browser borrows a wider one, the cell check warns in the console.
+Spinner glyphs sit in a one-cell box, so braille from another font is fine.
+
+To make your own theme, copy one block of `src/themes.css`; the variables are
+listed at the top of the file.
 
 ## Run
 

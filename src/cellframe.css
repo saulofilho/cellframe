@@ -95,4 +95,4 @@ cf-slot { display: none; }
 }
 .cf-close:focus-visible { background: var(--cf-focus-bg, var(--cf-fg)); color: var(--cf-focus-fg, var(--cf-bg)); }
 /* a desk: a positioned area whose windows sit on its cell grid */
-.cf-desk { position: relative; overflow: hidden; }
+.cf-desk { position: relative; overflow: hidden; background: var(--cf-desk, var(--cf-bg)); }
