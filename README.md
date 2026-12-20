@@ -75,9 +75,11 @@ STATUS" box in the BURN-IN theme; it turns to the `alert` tone (red
 phosphor) when no ink is found.
 
 Fourth: **cold-case-fm1**, whose site draws the effect pads (FX held + a
-key) as a round-edged `table` in the cold-case theme. A page that caps its
-`<pre>` width can let a wide table scroll inside its container with
-`max-width: none; overflow: visible` on the `.tui`.
+key) as a round-edged `table` in the cold-case theme.
+
+A box or table wider than its container (a table on a phone) scrolls
+sideways instead of losing its right edge. `fill` boxes always fit, and
+windows sit on their desk, so those two still clip.
 
 ## Box attributes
 

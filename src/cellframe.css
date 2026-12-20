@@ -20,6 +20,10 @@
   text-shadow: var(--cf-glow);
 }
 .tui[data-cols="fill"] { width: auto; }
+/* A box or table wider than its container scrolls sideways instead of losing
+   its right edge (a table on a phone). A fill box always fits and a window is
+   placed on its desk, so those two keep clipping. */
+.tui:is([data-tui="box"], [data-tui="table"]):not([data-cols="fill"]) { overflow-x: auto; overflow-y: hidden; }
 .tui .cf-edge  { color: var(--cf-edge); }
 .tui .cf-title { color: var(--cf-title); background: var(--cf-title-bg); font-weight: var(--cf-title-weight); }
 .tui .cf-foot  { color: var(--cf-foot, var(--cf-title)); background: var(--cf-title-bg); }

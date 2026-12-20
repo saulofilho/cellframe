@@ -182,9 +182,10 @@ Done in v0.6:
 - burn-in: the tube status readout under the preview (the control panel is
   sliders and swatches, which are not text-mode parts).
 - cold-case-fm1: the effect pads table on the site (docs/index.html).
-  Found there: `.tui` has `max-width: 100%; overflow: hidden`, so a wide
-  table is clipped on a phone; the page overrides it and scrolls the table's
-  container. Open question: make that the kit's default for tables.
+  Found there: `.tui` had `max-width: 100%; overflow: hidden`, so a wide
+  table was clipped on a phone. Fixed in the kit: a box or table that is not
+  `fill` scrolls sideways (`overflow-x: auto`). At 375 px the docs page had
+  17 such blocks, all clipped before.
 - Still to do: turn Pages
   on in the repo settings (a step for the owner).
 
