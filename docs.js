@@ -7,6 +7,15 @@
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const tidy = (s) => s.replace(/\s+$/g, '').replace(/^\n+/, '');
 
+  // ?shot=<section id>: show that one section alone, for the README images
+  // (tools/make-images.sh). Windows in it start open.
+  const shot = new URLSearchParams(location.search).get('shot');
+  if (shot && document.getElementById(shot)) {
+    document.documentElement.dataset.shot = shot;
+    document.getElementById(shot).classList.add('shot-on');
+    for (const w of document.querySelectorAll(`#${shot} [data-tui="window"][hidden]`)) w.hidden = false;
+  }
+
   for (const ex of document.querySelectorAll('.ex')) {
     // the top-level blocks of the example, or (for inline parts) the element itself
     const blocks = [...ex.querySelectorAll(BLOCK)].filter((b) => !b.parentElement.closest(BLOCK));

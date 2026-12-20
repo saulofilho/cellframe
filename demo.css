@@ -39,3 +39,9 @@ details.code .copy { position: absolute; right: 0; top: 0; z-index: 1; padding: 
 .ref th { color: #9a9a9a; font-weight: 500; }
 footer { margin-top: 56px; color: #777; font: 12px ui-monospace, Menlo, monospace; }
 footer a { color: #9a9a9a; }
+
+/* ?shot=<section>: one section alone, for the README images */
+html[data-shot] body { padding: 24px; }
+html[data-shot] :is(header, .toc, footer, details.code, main > section:not(.shot-on)) { display: none; }
+html[data-shot] main > section.shot-on { margin: 0; }
+html[data-shot] main > section.shot-on > h2 { margin-top: 0; }

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- The share card, drawn by Cellframe itself: headless Chrome screenshots it
+     at 1200 x 630 (tools/make-images.sh). -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../src/cellframe.css">
+<link rel="stylesheet" href="../src/themes.css">
+<script defer src="../src/cellframe.js"></script>
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #161616; color: #cfcfcf; }
+  body { display: grid; grid-template-columns: 450px 1fr; gap: 34px; padding: 40px 48px; box-sizing: border-box; align-content: center;
+    font: 22px/1.4 ui-monospace, Menlo, monospace; }
+  .lead .tui { --cf-size: 23px; --cf-title: #fff; --cf-edge: #888; --cf-accent: #fc5; --cf-fg: #e2e2e2; }
+  .lead { align-self: center; }
+  .lead p { margin: 26px 0 0; font-size: 19px; color: #9a9a9a; line-height: 1.5; }
+  .lead p b { color: #fc5; font-weight: 600; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+  .tile { background: var(--cf-bg); height: 268px; box-sizing: border-box; overflow: hidden; display: grid; place-items: center; }
+  .tile .tui { --cf-size: 16.5px; }
+  .desk { position: relative; height: 238px; }
+</style></head>
+<body>
+<div class="lead">
+<pre class="tui" data-tui="box" data-weight="double" data-title="CELLFRAME">
+A TUI kit for the web.
+Boxes, tables, bars,
+spinners, buttons and
+<span class="cf-a">exploding windows</span>,
+drawn in whole cells.
+</pre>
+<p>Same markup in every project; <b>the theme gives the look</b>. No frameworks, no build step.</p>
+</div>
+<div class="tiles">
+  <div class="tile" data-cf-theme="press-f1">
+<pre class="tui" data-tui="box" data-weight="double" data-title="MEMORY TEST">
+BASE  <span data-tui="bar" data-value="1" data-cols="14" data-percent></span>
+EXT   <span data-tui="bar" data-value="0.73" data-cols="14" data-percent data-fine></span>
+SCAN  <span data-tui="bar" data-value="busy" data-cols="14"></span>
+---
+IDE0  QUANTUM 540A
+::center <button data-tui="button" data-hotkey="s" data-default>Setup</button> <button data-tui="button" data-hotkey="e">Exit</button>
+</pre>
+  </div>
+  <div class="tile" data-cf-theme="back-to-1985">
+<pre class="tui" data-tui="window" data-weight="light" data-title="About" data-close data-shadow>
+MS-DOS Executive
+Version 1.0
+
+<label data-tui="check" data-hotkey="b"><input type="checkbox" checked> Make backup</label>
+::center <button data-tui="button" data-hotkey="o" data-default>OK</button>
+</pre>
+  </div>
+  <div class="tile" data-cf-theme="burn-in">
+<pre class="tui" data-tui="box" data-weight="heavy" data-title="ORBITAL · NODE 07">
+SIGNAL <span data-tui="spark" data-cols="14">3 5 4 7 9 8 6 9 11 10 12 9 13 14</span>
+LINK   <span data-tui="spin" data-frames="braille"></span> SYNC
+CORE   <span data-tui="bar" data-value="0.82" data-cols="12" data-fine></span>
+</pre>
+  </div>
+  <div class="tile" data-cf-theme="cold-case">
+<pre class="tui" data-tui="table" data-weight="round" data-align="l c l">
+SUSPECT | SEEN  | ALIBI
+BARMAN  | 01:50 | the till
+WIDOW   | —     | <span class="cf-a">none</span>
+</pre>
+  </div>
+</div>
+</body></html>

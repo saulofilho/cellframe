@@ -1,5 +1,9 @@
 # Cellframe
 
+![Cellframe: a double-line box with the tagline, beside four boxes in the PRESS F1, Back to 1985, BURN-IN and COLD CASE themes](media/card.png)
+
+**Docs and live demo: <https://saulofilho.github.io/cellframe/>**
+
 A framework-free TUI kit for the web. Boxes, tables, bars, sparklines,
 spinners, buttons and windows drawn in box-drawing and block characters,
 measured in whole monospace cells. The markup is the same in every project;
@@ -83,6 +87,8 @@ windows sit on their desk, so those two still clip.
 
 ## Box attributes
 
+![Light, heavy, double and round boxes in the four themes](media/boxes.png)
+
 | attribute | values | default |
 |---|---|---|
 | `data-tui` | `box` | — |
@@ -103,6 +109,8 @@ JavaScript: `Cellframe.set(el, text)` replaces a box's words and redraws;
 `Cellframe.measure(el)` returns the cell `{w, h, ok}`.
 
 ## Table
+
+![Tables in the Back to 1985, PRESS F1 and COLD CASE themes, with headers, column alignment and joins in the box weight](media/tables.png)
 
 ```html
 <pre class="tui" data-tui="table" data-weight="double" data-title="DRIVES" data-align="l l r">
@@ -153,6 +161,8 @@ Theme variables for parts: `--cf-bar`, `--cf-bar-empty`, `--cf-spark`,
 
 ## Controls
 
+![A Save As dialog, a BIOS setup page with radios and checkboxes, a phosphor access panel and a noir case file, each with buttons and key letters](media/controls.png)
+
 Real buttons, checkboxes, radios and text inputs, drawn in cells. They work
 on their own or inside a box, where they count in cells like text.
 
@@ -202,6 +212,8 @@ Theme variables for controls: `--cf-key`, `--cf-key-weight`, `--cf-key-deco`,
 
 ## Windows
 
+![Windows on two desks: a PRESS F1 About window and a red Save dialog with shadows, and two overlapping Back to 1985 windows on the dithered desk](media/windows.png)
+
 ```html
 <div class="cf-desk" data-cf-theme="press-f1" style="height: 20lh">
   <button data-tui="button" data-hotkey="s" data-tui-open="w-save">Save &amp; Exit</button>
@@ -249,6 +261,8 @@ box attribute, plus:
 
 ## Themes
 
+![The theme sheet: each of the four themes plain, with the alert tone and with the pop tone](media/themes.png)
+
 Set `data-cf-theme` on any ancestor. Each theme takes its colours from its
 project's own palette:
 
@@ -289,6 +303,15 @@ dependencies):
 
 ```bash
 node --test test/
+```
+
+The images in `media/` (the share card, the PNG icon and the pictures in this
+README) are drawn by Cellframe itself and rendered with headless Chrome
+against the local server above. The card is `tools/card.html`; each README
+picture is one section of the docs page, opened with `?shot=<section>`:
+
+```bash
+sh tools/make-images.sh
 ```
 
 ## Notes

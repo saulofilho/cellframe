@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Cellframe: a double-line box drawn on whole cells, with a block cursor -->
+  <rect width="64" height="64" rx="10" fill="#161616"/>
+  <rect x="9" y="11" width="46" height="42" fill="none" stroke="#e8e8e8" stroke-width="3"/>
+  <rect x="15" y="17" width="34" height="30" fill="none" stroke="#e8e8e8" stroke-width="3"/>
+  <rect x="21" y="23" width="9" height="18" fill="#ffcc55"/>
+</svg>
