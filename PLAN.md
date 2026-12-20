@@ -181,7 +181,11 @@ Done in v0.6:
   one canvas, so an overlay is the one place for it).
 - burn-in: the tube status readout under the preview (the control panel is
   sliders and swatches, which are not text-mode parts).
-- Still to do: adopt in cold-case-fm1; turn Pages
+- cold-case-fm1: the effect pads table on the site (docs/index.html).
+  Found there: `.tui` has `max-width: 100%; overflow: hidden`, so a wide
+  table is clipped on a phone; the page overrides it and scrolls the table's
+  container. Open question: make that the kit's default for tables.
+- Still to do: turn Pages
   on in the repo settings (a step for the owner).
 
 ## Known risks

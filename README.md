@@ -45,8 +45,7 @@ attributes are added or changed.
 | 5 | themes from each project's palette, `alert` / `pop` tones, contrast tests | ✅ |
 | 6 | docs page with copyable markup, ready for GitHub Pages; adopted in press-f1 | ✅ |
 
-The whole plan is in [PLAN.md](PLAN.md). Next: adopt it in
-cold-case-fm1.
+The whole plan is in [PLAN.md](PLAN.md). All four projects use it now.
 
 ## Use it in a project
 
@@ -74,6 +73,11 @@ with Start and Tour buttons.
 Third: **burn-in**, whose status line under the preview is a heavy "TUBE
 STATUS" box in the BURN-IN theme; it turns to the `alert` tone (red
 phosphor) when no ink is found.
+
+Fourth: **cold-case-fm1**, whose site draws the effect pads (FX held + a
+key) as a round-edged `table` in the cold-case theme. A page that caps its
+`<pre>` width can let a wide table scroll inside its container with
+`max-width: none; overflow: visible` on the `.tui`.
 
 ## Box attributes
 
